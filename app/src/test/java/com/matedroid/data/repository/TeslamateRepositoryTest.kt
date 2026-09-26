@@ -212,4 +212,36 @@ class TeslamateRepositoryTest {
 
         assertTrue(repository.getDrives(1) is ApiResult.Error)
     }
+
+    @Test
+    fun `a charge detail error body is flagged as unreadable`() = runTest {
+        coEvery { api.getChargeDetail(1, 597) } returns
+            Response.success(ChargeDetailResponse(error = "Unable to load charge details."))
+
+        val result = repository.getChargeDetail(1, 597)
+
+        assertTrue(result is ApiResult.Error && result.isServerQueryFailure)
+        // The sync stores a noData entry as empty; without it, one bad row would fail every sync.
+        assertTrue((result as ApiResult.Error).noData)
+    }
+
+    @Test
+    fun `a drive without positions is noData, not unreadable`() = runTest {
+        coEvery { api.getDriveDetail(1, 5) } returns
+            Response.success(DriveDetailResponse(error = "No rows were returned!"))
+
+        val result = repository.getDriveDetail(1, 5)
+
+        assertTrue(result is ApiResult.Error && result.noData && !result.isServerQueryFailure)
+    }
+
+    @Test
+    fun `an HTTP failure is not flagged as unreadable`() = runTest {
+        coEvery { api.getCharges(1, any(), any(), any(), any()) } returns
+            Response.error(502, "".toResponseBody(null))
+
+        val result = repository.getCharges(1)
+
+        assertTrue(result is ApiResult.Error && !result.isServerQueryFailure)
+    }
 }

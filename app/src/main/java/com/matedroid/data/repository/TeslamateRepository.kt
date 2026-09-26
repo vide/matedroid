@@ -95,6 +95,9 @@ class TeslamateRepository @Inject constructor(
     companion object {
         private const val TAG = "TeslamateRepository"
 
+        /** TeslamateAPI's detail error when the entry isn't there at all, rather than unreadable. */
+        private const val NO_ROWS_ERROR = "No rows were returned!"
+
         /**
          * How long a probe that got no definitive answer keeps [isCurrentChargeAvailable]
          * answering false before the endpoint is tried again.
@@ -312,6 +315,14 @@ class TeslamateRepository @Inject constructor(
             ApiResult.Error("Failed to fetch $what: ${code()}", code())
         }
 
+    /**
+     * The HTTP 200 error body of a detail request, when it means the entry exists but can't be read.
+     * Also marked noData so the sync files it as empty instead of retrying it on every run.
+     */
+    private fun unreadableEntry(error: String?): ApiResult.Error? =
+        error?.takeIf { it != NO_ROWS_ERROR }
+            ?.let { ApiResult.Error(it, noData = true, isServerQueryFailure = true) }
+
     suspend fun getCars(): ApiResult<List<CarData>> =
         executeWithFallback { api -> api.getCars().toResult("cars") { it?.data?.cars ?: emptyList() } }
             .also { result ->
@@ -400,7 +411,10 @@ class TeslamateRepository @Inject constructor(
     }
 
     suspend fun getChargeDetail(carId: Int, chargeId: Int): ApiResult<ChargeDetail> =
-        executeWithFallback { api -> api.getChargeDetail(carId, chargeId).toResult("charge detail") { it?.data?.charge } }
+        executeWithFallback { api ->
+            val response = api.getChargeDetail(carId, chargeId)
+            unreadableEntry(response.body()?.error) ?: response.toResult("charge detail") { it?.data?.charge }
+        }
 
     suspend fun getDrives(
         carId: Int,
@@ -432,7 +446,10 @@ class TeslamateRepository @Inject constructor(
     }
 
     suspend fun getDriveDetail(carId: Int, driveId: Int): ApiResult<DriveDetail> =
-        executeWithFallback { api -> api.getDriveDetail(carId, driveId).toResult("drive detail") { it?.data?.drive } }
+        executeWithFallback { api ->
+            val response = api.getDriveDetail(carId, driveId)
+            unreadableEntry(response.body()?.error) ?: response.toResult("drive detail") { it?.data?.drive }
+        }
 
     suspend fun getBatteryHealth(carId: Int): ApiResult<BatteryHealth> =
         executeWithFallback { api -> api.getBatteryHealth(carId).toResult("battery health") { it?.data?.batteryHealth } }
