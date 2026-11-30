@@ -52,7 +52,8 @@ data class Currency(
             Currency("RON", "lei", "Romanian Leu"),
             Currency("PEN", "S/", "Peruvian Sol"),
             Currency("BGN", "лв", "Bulgarian Lev"),
-            Currency("ARS", "ARS$", "Argentine Peso")
+            Currency("ARS", "ARS$", "Argentine Peso"),
+            Currency("BYN", "Br", "Belarusian Ruble")
         )
 
         val DEFAULT = ALL.first() // USD
