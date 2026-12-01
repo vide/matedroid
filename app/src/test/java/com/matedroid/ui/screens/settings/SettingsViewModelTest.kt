@@ -179,7 +179,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `testConnection succeeds with valid url`() = runTest {
-        coEvery { repository.testConnection(any(), any(), any()) } returns ApiResult.Success(Unit)
+        coEvery { repository.testConnection(any(), any(), any(), any()) } returns ApiResult.Success(Unit)
         // Mock global settings fetch (called after successful connection)
         coEvery { repository.getGlobalSettings() } returns ApiResult.Success(GlobalSettingsData(settings = GlobalSettings(teslamateUrls = TeslamateUrls(baseUrl = "https://teslamate.example.com"))))
         coEvery { settingsDataStore.saveTeslamateBaseUrl(any()) } returns Unit
@@ -199,8 +199,8 @@ class SettingsViewModelTest {
 
     @Test
     fun `testConnection tests both servers when secondary is configured`() = runTest {
-        coEvery { repository.testConnection("https://primary.com", any(), any()) } returns ApiResult.Success(Unit)
-        coEvery { repository.testConnection("https://secondary.com", any(), any()) } returns ApiResult.Success(Unit)
+        coEvery { repository.testConnection("https://primary.com", any(), any(), any()) } returns ApiResult.Success(Unit)
+        coEvery { repository.testConnection("https://secondary.com", any(), any(), any()) } returns ApiResult.Success(Unit)
         // Mock global settings fetch (called after successful connection)
         coEvery { repository.getGlobalSettings() } returns ApiResult.Success(GlobalSettingsData(settings = GlobalSettings(teslamateUrls = TeslamateUrls(baseUrl = "https://teslamate.example.com"))))
         coEvery { settingsDataStore.saveTeslamateBaseUrl(any()) } returns Unit
@@ -222,8 +222,8 @@ class SettingsViewModelTest {
 
     @Test
     fun `testConnection shows both results when primary fails and secondary succeeds`() = runTest {
-        coEvery { repository.testConnection("https://primary.com", any(), any()) } returns ApiResult.Error("Connection refused")
-        coEvery { repository.testConnection("https://secondary.com", any(), any()) } returns ApiResult.Success(Unit)
+        coEvery { repository.testConnection("https://primary.com", any(), any(), any()) } returns ApiResult.Error("Connection refused")
+        coEvery { repository.testConnection("https://secondary.com", any(), any(), any()) } returns ApiResult.Success(Unit)
 
         viewModel = createViewModel()
         testDispatcher.scheduler.advanceUntilIdle()
@@ -245,7 +245,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `testConnection shows failure when api returns error`() = runTest {
-        coEvery { repository.testConnection(any(), any(), any()) } returns ApiResult.Error("Connection refused")
+        coEvery { repository.testConnection(any(), any(), any(), any()) } returns ApiResult.Error("Connection refused")
 
         viewModel = createViewModel()
         testDispatcher.scheduler.advanceUntilIdle()
@@ -263,6 +263,7 @@ class SettingsViewModelTest {
     @Test
     fun `saveSettings calls datastore with all fields and triggers callback`() = runTest {
         coEvery { settingsDataStore.saveSettings(any(), any(), any(), any(), any(), any(), any()) } returns Unit
+        coEvery { settingsDataStore.setClientCertAlias(any()) } returns Unit
 
         viewModel = createViewModel()
         testDispatcher.scheduler.advanceUntilIdle()
@@ -326,7 +327,7 @@ class SettingsViewModelTest {
         // Stored: no fallback server, so Automatic is 5s. On screen: a fallback server has just
         // been typed but not saved, which makes Automatic 1s.
         every { settingsDataStore.settings } returns flowOf(AppSettings(serverUrl = "https://primary.com"))
-        coEvery { repository.testConnection(any(), any(), any()) } returns ApiResult.Success(Unit)
+        coEvery { repository.testConnection(any(), any(), any(), any()) } returns ApiResult.Success(Unit)
         coEvery { repository.getGlobalSettings() } returns ApiResult.Error("skip")
         viewModel = createViewModel()
         testDispatcher.scheduler.advanceUntilIdle()
@@ -339,9 +340,81 @@ class SettingsViewModelTest {
             repository.testConnection(
                 "https://primary.com",
                 false,
-                ConnectionTimeout.WITH_FALLBACK_SECONDS
+                ConnectionTimeout.WITH_FALLBACK_SECONDS,
+                ""
             )
         }
+    }
+
+    @Test
+    fun `selecting a client certificate updates state and clearing removes it`() = runTest {
+        viewModel = createViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.updateClientCertAlias("my-cert")
+        assertEquals("my-cert", viewModel.uiState.value.clientCertAlias)
+
+        viewModel.updateClientCertAlias(null)
+        assertNull(viewModel.uiState.value.clientCertAlias)
+    }
+
+    @Test
+    fun `the saved client certificate is loaded into the form`() = runTest {
+        every { settingsDataStore.settings } returns flowOf(AppSettings(clientCertAlias = "saved-cert"))
+        viewModel = createViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("saved-cert", viewModel.uiState.value.clientCertAlias)
+    }
+
+    @Test
+    fun `testConnection presents the unsaved client certificate`() = runTest {
+        every { settingsDataStore.settings } returns flowOf(AppSettings(serverUrl = "https://primary.com"))
+        coEvery { repository.testConnection(any(), any(), any(), any()) } returns ApiResult.Success(Unit)
+        coEvery { repository.getGlobalSettings() } returns ApiResult.Error("skip")
+        viewModel = createViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.updateClientCertAlias("unsaved-cert")
+        viewModel.testConnection()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        coVerify {
+            repository.testConnection("https://primary.com", false, any(), "unsaved-cert")
+        }
+    }
+
+    @Test
+    fun `testConnection with a cleared certificate does not fall back to the saved one`() = runTest {
+        every { settingsDataStore.settings } returns flowOf(
+            AppSettings(serverUrl = "https://primary.com", clientCertAlias = "saved-cert")
+        )
+        coEvery { repository.testConnection(any(), any(), any(), any()) } returns ApiResult.Success(Unit)
+        coEvery { repository.getGlobalSettings() } returns ApiResult.Error("skip")
+        viewModel = createViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.updateClientCertAlias(null)
+        viewModel.testConnection()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Blank, not null: null would make the factory use the saved alias.
+        coVerify { repository.testConnection("https://primary.com", false, any(), "") }
+    }
+
+    @Test
+    fun `saveSettings persists the selected client certificate`() = runTest {
+        coEvery { settingsDataStore.saveSettings(any(), any(), any(), any(), any(), any(), any()) } returns Unit
+        coEvery { settingsDataStore.setClientCertAlias(any()) } returns Unit
+        viewModel = createViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.updateServerUrl("https://saved.com")
+        viewModel.updateClientCertAlias("my-cert")
+        viewModel.saveSettings {}
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        coVerify { settingsDataStore.setClientCertAlias("my-cert") }
     }
 
     @Test
@@ -373,7 +446,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `clearTestResult clears test result`() = runTest {
-        coEvery { repository.testConnection(any(), any(), any()) } returns ApiResult.Success(Unit)
+        coEvery { repository.testConnection(any(), any(), any(), any()) } returns ApiResult.Success(Unit)
         // Mock global settings fetch (called after successful connection)
         coEvery { repository.getGlobalSettings() } returns ApiResult.Success(GlobalSettingsData(settings = GlobalSettings(teslamateUrls = TeslamateUrls(baseUrl = "https://teslamate.example.com"))))
         coEvery { settingsDataStore.saveTeslamateBaseUrl(any()) } returns Unit

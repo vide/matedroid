@@ -47,6 +47,8 @@ data class SettingsUiState(
     val httpBasicAuthUsername: String = "",
     val httpBasicAuthPassword: String = "",
     val acceptInvalidCerts: Boolean = false,
+    /** KeyChain alias of the mTLS client certificate; null when none is selected. */
+    val clientCertAlias: String? = null,
     val connectTimeoutSeconds: Int = ConnectionTimeout.AUTO,
     val currencyCode: String = "EUR",
     val costPerKwhBasis: CostPerKwhBasis = CostPerKwhBasis.DEFAULT,
@@ -118,6 +120,7 @@ class SettingsViewModel @Inject constructor(
                 httpBasicAuthUsername = settings.httpBasicAuthUsername,
                 httpBasicAuthPassword = settings.httpBasicAuthPassword,
                 acceptInvalidCerts = settings.acceptInvalidCerts,
+                clientCertAlias = settings.clientCertAlias,
                 connectTimeoutSeconds = settings.connectTimeoutSeconds,
                 currencyCode = settings.currencyCode,
                 costPerKwhBasis = settings.costPerKwhBasis,
@@ -184,6 +187,20 @@ class SettingsViewModel @Inject constructor(
     fun updateAcceptInvalidCerts(accept: Boolean) {
         _uiState.value = _uiState.value.copy(
             acceptInvalidCerts = accept,
+            testResult = null,
+            error = null
+        )
+    }
+
+    /**
+     * Picks (or, with null, clears) the mTLS client certificate. Held in the form like
+     * [updateAcceptInvalidCerts] until Save, but Test Connection already uses it, so the
+     * certificate can be proven against the server before it is committed. The API factory
+     * keys its cache on the alias, so the next request after Save builds a client with it.
+     */
+    fun updateClientCertAlias(alias: String?) {
+        _uiState.value = _uiState.value.copy(
+            clientCertAlias = alias?.takeIf { it.isNotBlank() },
             testResult = null,
             error = null
         )
@@ -326,12 +343,17 @@ class SettingsViewModel @Inject constructor(
                 hasFallbackServer = secondaryUrl.isNotBlank()
             )
 
+            // A blank alias means "no certificate" rather than "use the saved one", so a
+            // certificate cleared in the form is not silently presented by the test.
+            val certAlias = _uiState.value.clientCertAlias.orEmpty()
+
             // Test primary server
             val primaryResult = when (
                 val result = repository.testConnection(
                     primaryUrl,
                     _uiState.value.acceptInvalidCerts,
-                    timeoutSeconds
+                    timeoutSeconds,
+                    certAlias
                 )
             ) {
                 is ApiResult.Success -> ServerTestResult.Success
@@ -344,7 +366,8 @@ class SettingsViewModel @Inject constructor(
                     val result = repository.testConnection(
                         secondaryUrl,
                         _uiState.value.acceptInvalidCerts,
-                        timeoutSeconds
+                        timeoutSeconds,
+                        certAlias
                     )
                 ) {
                     is ApiResult.Success -> ServerTestResult.Success
@@ -463,6 +486,7 @@ class SettingsViewModel @Inject constructor(
                     acceptInvalidCerts = _uiState.value.acceptInvalidCerts,
                     currencyCode = _uiState.value.currencyCode
                 )
+                settingsDataStore.setClientCertAlias(_uiState.value.clientCertAlias)
 
                 // Trigger sync after settings are saved (handles first-time setup)
                 triggerImmediateSync()

@@ -340,6 +340,15 @@
     <string name="settings_accept_invalid_certs_hint">Für selbstsignierte Zertifikate aktivieren</string>
     <string name="settings_accept_invalid_certs_warning">Das Deaktivieren der Zertifikatsprüfung macht Verbindungen anfällig für Man-in-the-Middle-Angriffe. Nur in vertrauenswürdigen Netzwerken verwenden.</string>
 
+    <!-- Client certificate (mTLS) row in connection settings: title -->
+    <string name="settings_client_cert">Client-Zertifikat (mTLS)</string>
+    <!-- Shown as the value of the client certificate row when none is selected -->
+    <string name="settings_client_cert_none">Keines</string>
+    <!-- Hint under the client certificate row -->
+    <string name="settings_client_cert_hint">Wird Servern vorgelegt, die gegenseitiges TLS verlangen, etwa Cloudflare Access oder ein Reverse-Proxy. Wähle ein Zertifikat aus dem Android-Anmeldedatenspeicher.</string>
+    <!-- Content description of the button that removes the selected client certificate -->
+    <string name="settings_client_cert_clear">Client-Zertifikat entfernen</string>
+
     <!-- Connect timeout picker (Connection section) -->
     <string name="settings_connect_timeout_label">Verbindungs-Timeout</string>
     <string name="settings_connect_timeout_hint">Wie lange auf die Verbindung zum Server gewartet wird, einschließlich TLS-Handshake. Automatisch verwendet 1 Sekunde, wenn ein Zweitserver eingerichtet ist, damit die App schnell darauf ausweicht, und 5 Sekunden, wenn es nur einen Server gibt. Erhöhe den Wert, wenn dein Server hinter einem langsamen HTTPS-Tunnel wie Tailscale Funnel liegt, wo allein der Handshake ein paar Sekunden dauern kann.</string>

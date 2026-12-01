@@ -9,6 +9,8 @@ import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Before
@@ -31,7 +33,7 @@ class TeslamateApiFactoryTest {
     fun setup() {
         settingsDataStore = mockk()
         every { settingsDataStore.settings } answers { flowOf(currentSettings) }
-        factory = TeslamateApiFactory(settingsDataStore, Moshi.Builder().build())
+        factory = TeslamateApiFactory(mockk(relaxed = true), settingsDataStore, Moshi.Builder().build())
     }
 
     @Test
@@ -117,6 +119,97 @@ class TeslamateApiFactoryTest {
         factory.invalidateCache()
 
         assertNotSame(before, factory.create(PRIMARY))
+    }
+
+    @Test
+    fun `changing the client certificate builds a new api instead of reusing the cached one`() = runTest {
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = "cert-a")
+        val before = factory.create(PRIMARY)
+
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = "cert-b")
+        val after = factory.create(PRIMARY)
+
+        assertNotSame(before, after)
+    }
+
+    @Test
+    fun `clearing the client certificate builds a new api`() = runTest {
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = "cert-a")
+        val withCert = factory.create(PRIMARY)
+
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = null)
+        val withoutCert = factory.create(PRIMARY)
+
+        assertNotSame(withCert, withoutCert)
+    }
+
+    @Test
+    fun `an unchanged client certificate reuses the cached api`() = runTest {
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = "cert-a")
+
+        assertSame(factory.create(PRIMARY), factory.create(PRIMARY))
+    }
+
+    @Test
+    fun `an explicit alias overrides the stored one`() = runTest {
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = "stored")
+        val fromSettings = factory.create(PRIMARY)
+        val fromOverride = factory.create(PRIMARY, clientCertAlias = "unsaved")
+
+        assertNotSame(fromSettings, fromOverride)
+        assertSame(fromOverride, factory.create(PRIMARY, clientCertAlias = "unsaved"))
+    }
+
+    @Test
+    fun `a blank override means no certificate rather than the stored one`() = runTest {
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = "stored")
+        val fromSettings = factory.create(PRIMARY)
+        val cleared = factory.create(PRIMARY, clientCertAlias = "")
+
+        assertNotSame(fromSettings, cleared)
+
+        // ...and it is the same instance as having no certificate configured at all.
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = null)
+        assertSame(cleared, factory.create(PRIMARY))
+    }
+
+    @Test
+    fun `a blank stored alias is the same as none`() = runTest {
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = null)
+        val none = factory.create(PRIMARY)
+
+        currentSettings = AppSettings(serverUrl = PRIMARY, clientCertAlias = "  ")
+
+        assertSame(none, factory.create(PRIMARY))
+    }
+
+    @Test
+    fun `only a client certificate leaves hostname verification on`() {
+        val client = factory.createOkHttpClient(
+            apiToken = "",
+            acceptInvalidCerts = false,
+            clientCertAlias = "cert-a"
+        )
+
+        // The server presents a certificate for a different host than the one dialled.
+        val otherHost = okhttp3.tls.HeldCertificate.Builder()
+            .addSubjectAlternativeName("other.example.com")
+            .build()
+        val session = mockk<javax.net.ssl.SSLSession>()
+        every { session.peerCertificates } returns arrayOf(otherHost.certificate)
+
+        assertFalse(client.hostnameVerifier.verify("api.example.com", session))
+    }
+
+    @Test
+    fun `accepting invalid certificates still skips hostname verification`() {
+        val client = factory.createOkHttpClient(
+            apiToken = "",
+            acceptInvalidCerts = true,
+            clientCertAlias = "cert-a"
+        )
+
+        assertTrue(client.hostnameVerifier.verify("anything.example.com", mockk(relaxed = true)))
     }
 
     private companion object {

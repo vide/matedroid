@@ -340,6 +340,15 @@
     <string name="settings_accept_invalid_certs_hint">Activa per a certificats autofirmats</string>
     <string name="settings_accept_invalid_certs_warning">Desactivar la validació de certificats fa les connexions vulnerables a atacs man-in-the-middle. Usa només en xarxes de confiança.</string>
 
+    <!-- Client certificate (mTLS) row in connection settings: title -->
+    <string name="settings_client_cert">Certificat de client (mTLS)</string>
+    <!-- Shown as the value of the client certificate row when none is selected -->
+    <string name="settings_client_cert_none">Cap</string>
+    <!-- Hint under the client certificate row -->
+    <string name="settings_client_cert_hint">Es presenta als servidors que exigeixen TLS mutu, com Cloudflare Access o un servidor intermediari invers. Tria un certificat instal·lat a l’emmagatzematge de credencials d’Android.</string>
+    <!-- Content description of the button that removes the selected client certificate -->
+    <string name="settings_client_cert_clear">Elimina el certificat de client</string>
+
     <!-- Connect timeout picker (Connection section) -->
     <string name="settings_connect_timeout_label">Temps d\'espera de connexió</string>
     <string name="settings_connect_timeout_hint">Quant s\'espera la connexió amb el servidor, handshake TLS inclòs. Automàtic usa 1 segon quan hi ha un servidor secundari configurat, perquè l\'app recorri de pressa al de reserva, i 5 segons quan només hi ha un servidor. Augmenta\'l si el teu servidor és darrere d\'un túnel HTTPS lent com Tailscale Funnel, on només l\'handshake pot trigar un parell de segons.</string>

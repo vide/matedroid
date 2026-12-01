@@ -2,6 +2,7 @@ package com.matedroid.di
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.security.KeyChain
 import com.matedroid.BuildConfig
 import com.matedroid.data.api.NominatimApi
 import com.matedroid.data.api.OpenMeteoApi
@@ -23,13 +24,21 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import java.io.File
+import java.net.Socket
+import java.security.KeyStore
+import java.security.Principal
+import java.security.PrivateKey
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import javax.inject.Singleton
+import javax.net.ssl.KeyManager
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
 import javax.net.ssl.TrustManager
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509ExtendedKeyManager
 import javax.net.ssl.X509TrustManager
 
 @Module
@@ -58,10 +67,11 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideTeslamateApiFactory(
+        @ApplicationContext context: Context,
         settingsDataStore: SettingsDataStore,
         moshi: Moshi
     ): TeslamateApiFactory {
-        return TeslamateApiFactory(settingsDataStore, moshi)
+        return TeslamateApiFactory(context, settingsDataStore, moshi)
     }
 
     @Provides
@@ -125,6 +135,7 @@ object NetworkModule {
 private data class ApiCacheKey(
     val baseUrl: String,
     val acceptInvalidCerts: Boolean,
+    val clientCertAlias: String?,
     val apiToken: String,
     val httpBasicAuthUsername: String,
     val httpBasicAuthPassword: String,
@@ -138,6 +149,7 @@ private data class ApiCacheKey(
  * to avoid recreating clients when switching between servers during fallback.
  */
 class TeslamateApiFactory(
+    private val context: Context,
     private val settingsDataStore: SettingsDataStore,
     private val moshi: Moshi
 ) {
@@ -157,12 +169,16 @@ class TeslamateApiFactory(
      * @param acceptInvalidCerts Override for accepting invalid certificates. If null, uses the setting from DataStore.
      * @param connectTimeoutSeconds Override for the connect timeout, already resolved. If null,
      *   it is resolved from the settings in DataStore — see [ConnectionTimeout].
+     * @param clientCertAlias Override for the [KeyChain] alias of the mTLS client certificate.
+     *   If null, uses the setting from DataStore; a blank string means "no certificate", so a
+     *   caller testing an unsaved form can say the certificate was just cleared.
      * @return A TeslamateApi instance configured for the given URL
      */
     suspend fun create(
         baseUrl: String,
         acceptInvalidCerts: Boolean? = null,
-        connectTimeoutSeconds: Int? = null
+        connectTimeoutSeconds: Int? = null,
+        clientCertAlias: String? = null
     ): TeslamateApi {
         val settings = settingsDataStore.settings.first()
 
@@ -173,6 +189,7 @@ class TeslamateApiFactory(
 
         val normalizedUrl = baseUrl.trimEnd('/') + "/"
         val useInsecure = acceptInvalidCerts ?: settings.acceptInvalidCerts
+        val certAlias = (clientCertAlias ?: settings.clientCertAlias)?.takeIf { it.isNotBlank() }
         val apiToken = settings.apiToken
         val basicAuthUsername = settings.httpBasicAuthUsername
         val basicAuthPassword = settings.httpBasicAuthPassword
@@ -181,11 +198,12 @@ class TeslamateApiFactory(
             hasFallbackServer = settings.hasSecondaryServer
         )
 
-        // The timeout is part of the key so changing it in Settings takes effect on the next
-        // request rather than on the next app start.
+        // The timeout and the certificate alias are part of the key so changing them in
+        // Settings takes effect on the next request rather than on the next app start.
         val cacheKey = ApiCacheKey(
             normalizedUrl,
             useInsecure,
+            certAlias,
             apiToken,
             basicAuthUsername,
             basicAuthPassword,
@@ -201,7 +219,8 @@ class TeslamateApiFactory(
             useInsecure,
             basicAuthUsername,
             basicAuthPassword,
-            timeoutSeconds
+            timeoutSeconds,
+            certAlias
         )
 
         val api = Retrofit.Builder()
@@ -240,7 +259,8 @@ class TeslamateApiFactory(
         acceptInvalidCerts: Boolean,
         basicAuthUsername: String = "",
         basicAuthPassword: String = "",
-        connectTimeoutSeconds: Int = ConnectionTimeout.WITHOUT_FALLBACK_SECONDS
+        connectTimeoutSeconds: Int = ConnectionTimeout.WITHOUT_FALLBACK_SECONDS,
+        clientCertAlias: String? = null
     ): OkHttpClient {
         val builder = OkHttpClient.Builder()
             .addInterceptor { chain ->
@@ -277,25 +297,109 @@ class TeslamateApiFactory(
             builder.addInterceptor(loggingInterceptor)
         }
 
-        if (acceptInvalidCerts) {
-            configureInsecureTls(builder)
+        val keyManagers: Array<KeyManager>? = if (!clientCertAlias.isNullOrBlank()) {
+            arrayOf(KeyChainKeyManager(context, clientCertAlias))
+        } else {
+            null
         }
+        configureTls(builder, acceptInvalidCerts, keyManagers)
 
         return builder.build()
     }
 
-    @SuppressLint("TrustAllX509TrustManager", "CustomX509TrustManager")
-    private fun configureInsecureTls(builder: OkHttpClient.Builder) {
-        val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
-            override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
-            override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
-            override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
-        })
+    /**
+     * Wires the TLS settings into [builder]: trust-all when [acceptInvalidCerts], the
+     * platform trust store otherwise, plus [keyManagers] to present a client certificate.
+     * The two are independent, so they compose: a self-signed server that also demands a
+     * client certificate works with both on.
+     *
+     * Nothing is replaced when neither applies, leaving OkHttp's own defaults untouched.
+     * [trustManagerOverride] exists for tests, which need to trust an ephemeral CA.
+     */
+    internal fun configureTls(
+        builder: OkHttpClient.Builder,
+        acceptInvalidCerts: Boolean,
+        keyManagers: Array<KeyManager>?,
+        trustManagerOverride: X509TrustManager? = null
+    ) {
+        if (!acceptInvalidCerts && keyManagers == null) return
 
-        val sslContext = SSLContext.getInstance("TLS")
-        sslContext.init(null, trustAllCerts, SecureRandom())
+        val trustManager: X509TrustManager = when {
+            acceptInvalidCerts -> trustAllManager()
+            trustManagerOverride != null -> trustManagerOverride
+            else -> TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+                .apply { init(null as KeyStore?) }
+                .trustManagers
+                .filterIsInstance<X509TrustManager>()
+                .first()
+        }
 
-        builder.sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
-        builder.hostnameVerifier { _, _ -> true }
+        val sslContext = SSLContext.getInstance("TLS").apply {
+            init(keyManagers, arrayOf<TrustManager>(trustManager), SecureRandom())
+        }
+        builder.sslSocketFactory(sslContext.socketFactory, trustManager)
+
+        // Only the explicit opt-in switches hostname checking off; presenting a client
+        // certificate must never weaken how the server is verified.
+        if (acceptInvalidCerts) {
+            builder.hostnameVerifier { _, _ -> true }
+        }
     }
+
+    @SuppressLint("TrustAllX509TrustManager", "CustomX509TrustManager")
+    private fun trustAllManager(): X509TrustManager = object : X509TrustManager {
+        override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
+        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
+        override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+    }
+}
+
+/**
+ * Presents one client certificate from Android's system credential storage during a TLS
+ * handshake, for servers that require mutual TLS (a Cloudflare Access mTLS policy, or an
+ * nginx/Caddy reverse proxy with client verification).
+ *
+ * The private key never leaves [KeyChain]; the platform signs on its behalf. Only the
+ * alias the user picked is offered, whatever key types or issuers the server asks for, so
+ * the choice made in the system picker is the choice used.
+ *
+ * [KeyChain.getPrivateKey] and [KeyChain.getCertificateChain] block on a binder call and
+ * throw on the main thread; OkHttp runs handshakes on its own threads, which is why this
+ * is safe to use from a client.
+ */
+internal class KeyChainKeyManager(
+    private val context: Context,
+    private val alias: String
+) : X509ExtendedKeyManager() {
+
+    override fun chooseClientAlias(
+        keyType: Array<out String>?,
+        issuers: Array<out Principal>?,
+        socket: Socket?
+    ): String = alias
+
+    override fun chooseEngineClientAlias(
+        keyType: Array<out String>?,
+        issuers: Array<out Principal>?,
+        engine: SSLEngine?
+    ): String = alias
+
+    override fun getCertificateChain(alias: String?): Array<X509Certificate>? =
+        if (alias == this.alias) KeyChain.getCertificateChain(context, this.alias) else null
+
+    override fun getPrivateKey(alias: String?): PrivateKey? =
+        if (alias == this.alias) KeyChain.getPrivateKey(context, this.alias) else null
+
+    override fun getClientAliases(keyType: String?, issuers: Array<out Principal>?): Array<String> =
+        arrayOf(alias)
+
+    // This manager only ever acts as a client.
+    override fun chooseServerAlias(
+        keyType: String?,
+        issuers: Array<out Principal>?,
+        socket: Socket?
+    ): String? = null
+
+    override fun getServerAliases(keyType: String?, issuers: Array<out Principal>?): Array<String>? =
+        null
 }

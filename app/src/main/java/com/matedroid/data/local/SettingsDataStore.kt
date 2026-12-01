@@ -72,6 +72,12 @@ data class AppSettings(
     val httpBasicAuthUsername: String = "",
     val httpBasicAuthPassword: String = "",
     val acceptInvalidCerts: Boolean = false,
+    /**
+     * [android.security.KeyChain] alias of the client certificate presented for mutual TLS,
+     * or null for none. Only the alias is stored; the key and certificate stay in Android's
+     * credential storage. It names an entry on this phone, so it is never put in a backup.
+     */
+    val clientCertAlias: String? = null,
     val connectTimeoutSeconds: Int = ConnectionTimeout.AUTO,
     val currencyCode: String = "EUR",
     val costPerKwhBasis: CostPerKwhBasis = CostPerKwhBasis.DEFAULT,
@@ -109,6 +115,7 @@ class SettingsDataStore @Inject constructor(
     private val httpBasicAuthUsernameKey = stringPreferencesKey("http_basic_auth_username")
     private val httpBasicAuthPasswordKey = stringPreferencesKey("http_basic_auth_password")
     private val acceptInvalidCertsKey = booleanPreferencesKey("accept_invalid_certs")
+    private val clientCertAliasKey = stringPreferencesKey("client_cert_alias")
     private val connectTimeoutSecondsKey = intPreferencesKey("connect_timeout_seconds")
     private val currencyCodeKey = stringPreferencesKey("currency_code")
     private val costPerKwhBasisKey = stringPreferencesKey("cost_per_kwh_basis")
@@ -148,6 +155,7 @@ class SettingsDataStore @Inject constructor(
             httpBasicAuthUsername = preferences[httpBasicAuthUsernameKey] ?: "",
             httpBasicAuthPassword = preferences[httpBasicAuthPasswordKey] ?: "",
             acceptInvalidCerts = preferences[acceptInvalidCertsKey] ?: false,
+            clientCertAlias = preferences[clientCertAliasKey]?.takeIf { it.isNotBlank() },
             connectTimeoutSeconds = preferences[connectTimeoutSecondsKey] ?: ConnectionTimeout.AUTO,
             currencyCode = preferences[currencyCodeKey] ?: "EUR",
             costPerKwhBasis = CostPerKwhBasis.fromId(preferences[costPerKwhBasisKey]),
@@ -280,6 +288,17 @@ class SettingsDataStore @Inject constructor(
             preferences[httpBasicAuthPasswordKey] = httpBasicAuthPassword
             preferences[acceptInvalidCertsKey] = acceptInvalidCerts
             preferences[currencyCodeKey] = currencyCode
+        }
+    }
+
+    /** Remember the client certificate alias for mTLS; null or blank removes it. */
+    suspend fun setClientCertAlias(alias: String?) {
+        context.dataStore.edit { preferences ->
+            if (alias.isNullOrBlank()) {
+                preferences.remove(clientCertAliasKey)
+            } else {
+                preferences[clientCertAliasKey] = alias
+            }
         }
     }
 
