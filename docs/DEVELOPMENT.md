@@ -82,6 +82,8 @@ Settings is a **category list → detail page** structure (the pattern Android a
 
 **Save semantics**: only the Connection page has an explicit Save, because its URL and credentials need validating together. Every other preference writes through to the DataStore the moment it changes — do not add a save button to a new section.
 
+**Test Connection result**: the result card is the last thing in a scrolling form while Test and Save are pinned in the bottom bar, so `ConnectionSettingsContent` calls `BringIntoViewRequester.bringIntoView()` on the card whenever a new `testResult` arrives. `ConnectionSettingsScrollTest` (Robolectric + Compose test rule) fails if that is removed.
+
 **Navigation**: sections are real destinations (`Screen.SettingsSection(sectionId, onboarding)`), not local state, so the back stack, rotation and deep links work for free. `sectionId` is the stable `SettingsSection.id` string — renaming one breaks existing deep links.
 
 **First run**: when no server is configured, `StartDestinationViewModel` starts directly on the Connection page with `onboarding = true`. That hides the back arrow, skips the hub entirely (the other sections are meaningless without a server), and makes Save continue to the dashboard instead of staying put. The one section still reachable from there is Backup, through a row on the form itself — see [Backup and restore](#backup-and-restore).

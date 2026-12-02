@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
@@ -134,7 +136,7 @@ fun ConnectionSettingsScreen(
 }
 
 @Composable
-private fun ConnectionSettingsContent(
+internal fun ConnectionSettingsContent(
     uiState: SettingsUiState,
     isOnboarding: Boolean,
     snackbarHostState: SnackbarHostState,
@@ -155,6 +157,14 @@ private fun ConnectionSettingsContent(
     var passwordVisible by remember { mutableStateOf(false) }
     var basicAuthPasswordVisible by remember { mutableStateOf(false) }
     val fieldsEnabled = !uiState.isTesting && !uiState.isSaving
+
+    // The result card sits at the very end of a form long enough to scroll, while the Test
+    // button is pinned to the bottom bar, so the outcome of a test used to land off-screen
+    // and look like nothing had happened. Scroll it into view when a result arrives.
+    val resultBringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(uiState.testResult) {
+        if (uiState.testResult != null) resultBringIntoView.bringIntoView()
+    }
 
     SettingsSectionScaffold(
         title = stringResource(R.string.settings_section_connection),
@@ -406,7 +416,12 @@ private fun ConnectionSettingsContent(
 
         uiState.testResult?.let { result ->
             SettingsSpacer(24)
-            TestResultCard(result = result)
+            TestResultCard(
+                result = result,
+                modifier = Modifier
+                    .bringIntoViewRequester(resultBringIntoView)
+                    .testTag("testResultCard")
+            )
         }
 
         SettingsSpacer()
@@ -571,9 +586,9 @@ private fun FieldHint(text: String) {
 }
 
 @Composable
-private fun TestResultCard(result: TestResult) {
+private fun TestResultCard(result: TestResult, modifier: Modifier = Modifier) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         )
