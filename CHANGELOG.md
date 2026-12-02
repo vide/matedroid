@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Client certificate (mTLS) for servers that demand one** — if your TeslamateApi sits behind Cloudflare Access with an mTLS policy, or a reverse proxy such as nginx or Caddy that verifies client certificates, pick the certificate in **Settings → Connection → Security → Client certificate (mTLS)**. It opens Android's own certificate chooser, which lists whatever is installed in the system credential storage (RSA or ECDSA) and can install a new one. The private key never leaves Android's keystore: MateDroid only remembers the certificate's name, and it is left out of backups because it only means something on the phone that holds it. Test Connection uses the certificate you have just picked, before you save. It works alongside HTTP Basic Auth, an API token and "Accept invalid certificates".
+
 ### Fixed
 - **Charge details stopped syncing when a drive had no data** — a drive Teslamate keeps without any recorded positions failed to sync every time, and since charges only synced after every drive had, no charge detail came in after that. Charges added since then were shown as AC in trips, and road trips through DC chargers weren't detected. Such drives are now recorded as empty and the charge sync runs regardless, so the backlog catches up on the next sync. Until a charge is synced, the trip screens now guess AC or DC from its average power, the way the charges list already does.
 

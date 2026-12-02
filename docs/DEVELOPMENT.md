@@ -88,6 +88,17 @@ Settings is a **category list → detail page** structure (the pattern Android a
 
 **Notifications** deep-link into the Android per-channel settings rather than duplicating toggles in-app, so sound/importance/DND stay owned by the OS. A channel only exists once its first notification has fired, so the intent falls back to the app-level notification page — the sentry and navigation channels sidestep that by being created in `MateDroidApp.onCreate`, so they are listed before the car has ever triggered one.
 
+#### Client certificate (mTLS)
+
+The Connection page's Security group has a **Client certificate (mTLS)** row for servers that require mutual TLS (Cloudflare Access with an mTLS policy, an nginx/Caddy proxy with client verification).
+
+- **Picker**: `KeyChain.choosePrivateKeyAlias` with no key-type or issuer filter, so any RSA or ECDSA certificate in the system credential storage is offered, and the chooser can install one. It needs an `Activity`, which `ConnectionSettingsScreen` unwraps from `LocalContext`.
+- **Storage**: only the alias is kept (`SettingsDataStore.setClientCertAlias`, key `client_cert_alias`). The key and chain stay in Android's keystore and are fetched per handshake by `KeyChainKeyManager` in `NetworkModule.kt`. The alias is deliberately **not** in the backup file: it names an entry in this phone's keystore and would dangle anywhere else.
+- **Save semantics**: like *Accept invalid certificates*, the choice lives in the form until Save, but Test Connection already presents it. `TeslamateApiFactory.create` and `TeslamateRepository.testConnection` take a `clientCertAlias` override; a **blank** override means "no certificate" (null means "use the saved one"), which is how a certificate cleared in the form is not silently used by the test.
+- **Cache**: `ApiCacheKey` includes the alias, so changing or clearing it builds a fresh client on the next request without an explicit `invalidateCache()`.
+- **TLS wiring**: `TeslamateApiFactory.configureTls` composes the two independent options. *Accept invalid certificates* swaps in the trust-all manager and the permissive hostname verifier; a client certificate only adds key managers, and never weakens how the server is verified.
+- **Tests**: `MtlsHandshakeTest` runs real handshakes against an in-process `MockWebServer` that requires a client certificate (ephemeral CA, server and client keys, no device needed); `KeyChainKeyManagerTest` covers the alias routing. `KeyChain` itself needs a device, so the end-to-end check is manual: install a client certificate (Settings → Security → Encryption & credentials → Install a certificate), pick it, Test Connection.
+
 #### Notification channels
 
 | Channel | Id | Owner | Importance |
@@ -810,3 +821,4 @@ On first launch, you'll be prompted to configure your TeslamateApi connection:
 
 1. **Server URL**: Your TeslamateApi instance URL (e.g., `https://teslamate-api.example.com`)
 2. **API Token**: (Optional) If your instance requires authentication
+3. **Client certificate (mTLS)**: (Optional) If your instance requires a client certificate, pick one installed in Android's credential storage

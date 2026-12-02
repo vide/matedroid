@@ -340,6 +340,15 @@
     <string name="settings_accept_invalid_certs_hint">为自签名证书启用此选项</string>
     <string name="settings_accept_invalid_certs_warning">禁用证书验证会使连接容易受到中间人攻击。请仅在可信网络上使用。</string>
 
+    <!-- Client certificate (mTLS) row in connection settings: title -->
+    <string name="settings_client_cert">客户端证书 (mTLS)</string>
+    <!-- Shown as the value of the client certificate row when none is selected -->
+    <string name="settings_client_cert_none">无</string>
+    <!-- Hint under the client certificate row -->
+    <string name="settings_client_cert_hint">提供给要求双向 TLS 的服务器，例如 Cloudflare Access 或反向代理。请选择已安装在 Android 凭据存储中的证书。</string>
+    <!-- Content description of the button that removes the selected client certificate -->
+    <string name="settings_client_cert_clear">移除客户端证书</string>
+
     <!-- Connect timeout picker (Connection section) -->
     <string name="settings_connect_timeout_label">连接超时</string>
     <string name="settings_connect_timeout_hint">等待连接服务器的时长，包含 TLS 握手。「自动」在配置了备用服务器时使用 1 秒，以便快速切换到备用服务器；只有一个服务器时使用 5 秒。如果服务器位于速度较慢的 HTTPS 隧道（如 Tailscale Funnel）之后，仅握手就可能需要几秒钟，请调高此值。</string>

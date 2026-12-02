@@ -349,6 +349,15 @@
     <string name="settings_accept_invalid_certs_hint">Enable for self-signed certificates</string>
     <string name="settings_accept_invalid_certs_warning">Disabling certificate validation makes connections vulnerable to man-in-the-middle attacks. Only use on trusted networks.</string>
 
+    <!-- Client certificate (mTLS) row in connection settings: title -->
+    <string name="settings_client_cert">Client certificate (mTLS)</string>
+    <!-- Shown as the value of the client certificate row when none is selected -->
+    <string name="settings_client_cert_none">None</string>
+    <!-- Hint under the client certificate row -->
+    <string name="settings_client_cert_hint">Presented to servers that require mutual TLS, such as Cloudflare Access or a reverse proxy. Choose a certificate installed in Android’s credential storage.</string>
+    <!-- Content description of the button that removes the selected client certificate -->
+    <string name="settings_client_cert_clear">Remove client certificate</string>
+
     <!-- Connect timeout picker (Connection section) -->
     <string name="settings_connect_timeout_label">Connect timeout</string>
     <string name="settings_connect_timeout_hint">How long to wait for a connection to the server, TLS handshake included. Automatic uses 1 second when a secondary server is set, so the app falls back quickly, and 5 seconds when there is only one server. Raise it if your server sits behind a slow HTTPS tunnel such as Tailscale Funnel, where the handshake alone can take a couple of seconds.</string>

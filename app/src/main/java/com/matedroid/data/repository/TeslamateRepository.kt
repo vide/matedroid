@@ -269,10 +269,16 @@ class TeslamateRepository @Inject constructor(
     suspend fun testConnection(
         serverUrl: String,
         acceptInvalidCerts: Boolean = false,
-        connectTimeoutSeconds: Int? = null
+        connectTimeoutSeconds: Int? = null,
+        clientCertAlias: String? = null
     ): ApiResult<Unit> {
         return try {
-            val api = apiFactory.create(serverUrl, acceptInvalidCerts, connectTimeoutSeconds)
+            val api = apiFactory.create(
+                serverUrl,
+                acceptInvalidCerts,
+                connectTimeoutSeconds,
+                clientCertAlias
+            )
             val response = api.ping()
             if (response.isSuccessful) {
                 ApiResult.Success(Unit)

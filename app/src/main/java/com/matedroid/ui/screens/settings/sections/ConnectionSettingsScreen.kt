@@ -1,5 +1,10 @@
 package com.matedroid.ui.screens.settings.sections
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.security.KeyChain
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Science
@@ -38,9 +44,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -119,6 +127,7 @@ fun ConnectionSettingsScreen(
         onHttpBasicAuthUsernameChange = viewModel::updateHttpBasicAuthUsername,
         onHttpBasicAuthPasswordChange = viewModel::updateHttpBasicAuthPassword,
         onAcceptInvalidCertsChange = viewModel::updateAcceptInvalidCerts,
+        onClientCertChange = viewModel::updateClientCertAlias,
         onConnectTimeoutChange = viewModel::updateConnectTimeoutSeconds,
         onTestConnection = viewModel::testConnection,
         onSave = {
@@ -148,6 +157,7 @@ private fun ConnectionSettingsContent(
     onHttpBasicAuthUsernameChange: (String) -> Unit,
     onHttpBasicAuthPasswordChange: (String) -> Unit,
     onAcceptInvalidCertsChange: (Boolean) -> Unit,
+    onClientCertChange: (String?) -> Unit,
     onConnectTimeoutChange: (Int) -> Unit,
     onTestConnection: () -> Unit,
     onSave: () -> Unit
@@ -376,6 +386,14 @@ private fun ConnectionSettingsContent(
             }
         }
 
+        SettingsSpacer(8)
+
+        ClientCertificateRow(
+            alias = uiState.clientCertAlias,
+            enabled = fieldsEnabled,
+            onSelected = onClientCertChange
+        )
+
         SettingsSpacer(24)
 
         // ==================== Network ====================
@@ -545,6 +563,77 @@ private fun ConnectionActionBar(
     }
 }
 
+/**
+ * The mTLS client certificate: shows the chosen [alias] (or "None"), opens the system
+ * certificate picker on tap, and offers a clear button once one is set.
+ *
+ * The picker is Android's own [KeyChain] chooser, which lists every certificate installed
+ * in credential storage, whatever its key type or issuer, and installs a new one on request.
+ * The private key never reaches the app; only its alias is kept.
+ */
+@Composable
+private fun ClientCertificateRow(
+    alias: String?,
+    enabled: Boolean,
+    onSelected: (String?) -> Unit
+) {
+    val activity = LocalContext.current.findActivity()
+    // The picker calls back off the main thread.
+    val currentOnSelected by rememberUpdatedState(onSelected)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled && activity != null) {
+                activity?.let {
+                    KeyChain.choosePrivateKeyAlias(
+                        it,
+                        { chosen -> if (chosen != null) currentOnSelected(chosen) },
+                        null,
+                        null,
+                        null,
+                        -1,
+                        alias
+                    )
+                }
+            }
+            .padding(vertical = 8.dp)
+            .testTag("clientCertRow"),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.settings_client_cert),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = alias ?: stringResource(R.string.settings_client_cert_none),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            FieldHint(stringResource(R.string.settings_client_cert_hint))
+        }
+        if (alias != null) {
+            IconButton(
+                onClick = { onSelected(null) },
+                enabled = enabled
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Clear,
+                    contentDescription = stringResource(R.string.settings_client_cert_clear)
+                )
+            }
+        }
+    }
+}
+
+/** The hosting [Activity], seen through any number of [ContextWrapper]s, or null. */
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
 @Composable
 private fun VisibilityToggle(
     visible: Boolean,
@@ -666,6 +755,7 @@ private fun ConnectionSettingsPreview() {
             onHttpBasicAuthUsernameChange = {},
             onHttpBasicAuthPasswordChange = {},
             onAcceptInvalidCertsChange = {},
+            onClientCertChange = {},
             onConnectTimeoutChange = {},
             onTestConnection = {},
             onSave = {}
@@ -691,6 +781,7 @@ private fun ConnectionSettingsOnboardingPreview() {
             onHttpBasicAuthUsernameChange = {},
             onHttpBasicAuthPasswordChange = {},
             onAcceptInvalidCertsChange = {},
+            onClientCertChange = {},
             onConnectTimeoutChange = {},
             onTestConnection = {},
             onSave = {}
@@ -716,6 +807,7 @@ private fun ConnectionSettingsDemoModePreview() {
             onHttpBasicAuthUsernameChange = {},
             onHttpBasicAuthPasswordChange = {},
             onAcceptInvalidCertsChange = {},
+            onClientCertChange = {},
             onConnectTimeoutChange = {},
             onTestConnection = {},
             onSave = {}
@@ -750,6 +842,7 @@ private fun ConnectionSettingsWithResultPreview() {
             onHttpBasicAuthUsernameChange = {},
             onHttpBasicAuthPasswordChange = {},
             onAcceptInvalidCertsChange = {},
+            onClientCertChange = {},
             onConnectTimeoutChange = {},
             onTestConnection = {},
             onSave = {}
