@@ -172,6 +172,7 @@ dependencies {
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     // Robolectric so the backup restore path can be exercised against a real Room database
     // and DataStore in the ordinary unit-test task, which is what CI and the build pod run.
     testImplementation(libs.robolectric)
