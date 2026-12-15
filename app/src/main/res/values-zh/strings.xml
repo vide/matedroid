@@ -1141,6 +1141,8 @@
     <string name="charging_notification_dc_finished_title">%s — 充电完成</string>
     <!-- Notification content when DC charge is complete but cable still plugged -->
     <string name="charging_notification_dc_finished_content">请拔出充电枪以释放直流充电位</string>
+    <!-- Instant charging power shown below the battery progress bar. %1$d is power in kW. -->
+    <string name="charging_notification_power">⚡ %1$d kW</string>
     <!-- Warning banner title on the live charge screen when DC charge finished but still plugged -->
     <string name="dc_unplug_warning_title">充电完成</string>
     <!-- Warning banner message on the live charge screen -->

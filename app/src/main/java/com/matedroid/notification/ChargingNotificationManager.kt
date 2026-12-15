@@ -102,7 +102,8 @@ class ChargingNotificationManager @Inject constructor(
             contentText = buildContentText(
                 batteryLevel = batteryLevel,
                 chargeLimit = chargeLimit,
-                timeToFullCharge = timeToFullCharge
+                timeToFullCharge = timeToFullCharge,
+                chargerPower = status.chargerPower
             )
             smallIconRes = R.drawable.ic_notification
             effectiveLiveCharge = liveChargeAvailable
@@ -168,7 +169,8 @@ class ChargingNotificationManager @Inject constructor(
     private fun buildContentText(
         batteryLevel: Int,
         chargeLimit: Int,
-        timeToFullCharge: Double?
+        timeToFullCharge: Double?,
+        chargerPower: Int?
     ): String {
         val parts = mutableListOf<String>()
         parts.add("$batteryLevel% \u2192 $chargeLimit%")
@@ -191,7 +193,13 @@ class ChargingNotificationManager @Inject constructor(
             }
         }
 
-        return parts.joinToString(" \u2022 ")
+        val content = parts.joinToString(" \u2022 ")
+        val powerLine = chargerPower
+            ?.takeIf { it > 0 }
+            ?.let { context.getString(R.string.charging_notification_power, it) }
+            ?: return content
+
+        return "$content\n$powerLine"
     }
 
     /**
