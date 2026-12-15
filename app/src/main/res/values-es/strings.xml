@@ -1142,6 +1142,8 @@
     <string name="charging_notification_dc_finished_title">%s — Carga completada</string>
     <!-- Notification content when DC charge is complete but cable still plugged -->
     <string name="charging_notification_dc_finished_content">Desconecta para liberar el punto DC</string>
+    <!-- Instant charging power shown below the battery progress bar. %1$d is power in kW. -->
+    <string name="charging_notification_power">⚡ %1$d kW</string>
     <!-- Warning banner title on the live charge screen when DC charge finished but still plugged -->
     <string name="dc_unplug_warning_title">Carga completada</string>
     <!-- Warning banner message on the live charge screen -->
