@@ -45,6 +45,10 @@ data class WheelOption(
  */
 object CarImageResolver {
 
+    private const val XPENG_G6_VARIANT = "xpeng_g6"
+    private const val XPENG_G6_ASSET = "car_images/xpeng_g6.png"
+
+
     // Color code mappings (TeslamateAPI -> Compositor)
     // Keys are normalized (lowercase, no spaces)
     private val COLOR_CODES = mapOf(
@@ -225,7 +229,8 @@ object CarImageResolver {
         "myj" to "WY19P",
         "myjp" to "WY21A",
         "ms" to "WT19",
-        "mx" to "WT20"
+        "mx" to "WT20",
+        XPENG_G6_VARIANT to "WY19B"
     )
 
     // Default colors per model variant
@@ -238,7 +243,8 @@ object CarImageResolver {
         "myj" to "PPSW",
         "myjp" to "PPSW",
         "ms" to "PPSW",
-        "mx" to "PPSW"
+        "mx" to "PPSW",
+        XPENG_G6_VARIANT to "PPSW"
     )
 
     // Model S/X valid colors (same as legacy Model Y)
@@ -261,6 +267,8 @@ object CarImageResolver {
     ): String {
         val colorCode = mapColor(exteriorColor)
         val modelVariant = determineModelVariant(model, colorCode, wheelType, trimBadging)
+        if (modelVariant == XPENG_G6_VARIANT) return XPENG_G6_ASSET
+
         val resolvedColorCode = colorCode ?: DEFAULT_COLORS[modelVariant] ?: "PPSW"
         val wheelCode = mapWheel(modelVariant, wheelType) ?: DEFAULT_WHEELS[modelVariant] ?: "W38B"
 
@@ -293,6 +301,7 @@ object CarImageResolver {
             "m3h", "m3hp" -> 1.35f  // Highland Model 3 renders smaller
             "myjs", "myj", "myjp" -> 1.25f  // Juniper Model Y renders smaller
             "mx" -> 1.4f            // Model X renders smaller
+            XPENG_G6_VARIANT -> 1.0f
             else -> 1.0f            // Legacy models render at full size
         }
     }
@@ -364,6 +373,8 @@ object CarImageResolver {
         wheelType: String?,
         trimBadging: String?
     ): String {
+        if (isXpeng(model, trimBadging, wheelType)) return XPENG_G6_VARIANT
+
         val baseModel = model?.uppercase() ?: "3"
         val isHighlandJuniperColor = colorCode in HIGHLAND_JUNIPER_COLORS
 
@@ -413,6 +424,8 @@ object CarImageResolver {
      * Returns the color if valid, or a fallback color if not.
      */
     fun validateColorForVariant(modelVariant: String, colorCode: String): String {
+        if (modelVariant == XPENG_G6_VARIANT) return DEFAULT_COLORS[modelVariant] ?: "PPSW"
+
         val validColors = when (modelVariant) {
             "m3" -> LEGACY_M3_COLORS
             "m3h", "m3hp" -> HIGHLAND_M3_COLORS
@@ -429,6 +442,13 @@ object CarImageResolver {
         } else {
             DEFAULT_COLORS[modelVariant] ?: "PPSW"
         }
+    }
+
+    private fun isXpeng(vararg values: String?): Boolean {
+        val haystack = values.joinToString("") { value ->
+            value?.lowercase()?.filter { it.isLetterOrDigit() } ?: ""
+        }
+        return listOf("xpeng", "小鹏", "g6", "f30").any { haystack.contains(it) }
     }
 
     /**
@@ -576,6 +596,10 @@ object CarImageResolver {
         trimBadging: String? = null,
         wheelType: String? = null
     ): List<CarVariant> {
+        if (isXpeng(model, trimBadging, wheelType)) {
+            return listOf(CarVariant(XPENG_G6_VARIANT))
+        }
+
         val isNewOnlyColor = colorCode in HIGHLAND_JUNIPER_COLORS
         val isLegacyOnlyColor = colorCode in LEGACY_ONLY_COLORS
         val isPremiumOnlyColor = colorCode in JUNIPER_PREMIUM_ONLY_COLORS

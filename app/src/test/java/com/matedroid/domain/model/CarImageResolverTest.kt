@@ -29,4 +29,15 @@ class CarImageResolverTest {
         )
         assertEquals("car_images/myj_PX02_WY19P.png", path)
     }
+
+    @Test
+    fun `XPeng G6 trim F30 resolves to the bundled G6 fallback asset`() {
+        val path = CarImageResolver.getAssetPath(
+            model = null,
+            exteriorColor = "1B",
+            wheelType = "18-inch",
+            trimBadging = "F30",
+        )
+        assertEquals("car_images/xpeng_g6.png", path)
+    }
 }
