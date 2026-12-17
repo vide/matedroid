@@ -1,0 +1,1642 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App name shown in launcher and system settings -->
+    <string name="app_name">MateDroid</string>
+
+    <!-- ==================== Common / Shared ==================== -->
+    <!-- Generic button labels used throughout the app -->
+    <string name="cancel">취소</string>
+    <string name="ok">확인</string>
+
+    <!-- Shown when a value is not available or loading -->
+    <string name="unknown">알 수 없음</string>
+
+    <!-- ==================== Dashboard Screen ==================== -->
+    <!-- Dialog title when user has multiple vehicles and can choose one -->
+
+    <!-- Fallback name for a car when no display name is set. %d is the car ID number -->
+
+    <!-- Content description for checkmark icon next to selected vehicle -->
+
+    <!-- Content description for dropdown arrow indicating car can be changed -->
+
+    <!-- Content description for settings gear icon in top bar -->
+    <string name="settings">설정</string>
+
+    <!-- Shown with a spinner while fetching vehicle data from the server -->
+    <string name="loading_vehicle_data">차량 데이터 불러오는 중…</string>
+
+    <!-- Empty state: title when no vehicles are found in the account -->
+    <string name="no_vehicles_found">차량을 찾을 수 없습니다</string>
+
+    <!-- Empty state: subtitle explaining what to check -->
+    <string name="no_vehicles_hint">TeslaMate API가 올바르게 설정되었는지 확인하세요</string>
+
+    <!-- Error state: title when data loading fails -->
+    <string name="error_loading_data">데이터를 불러오지 못했습니다</string>
+
+    <!-- Error details: button to show technical error details -->
+    <string name="error_show_details">자세히 보기</string>
+
+    <!-- Generic retry button (e.g. retry loading a car's status) -->
+    <string name="retry">다시 시도</string>
+
+    <!-- Shown when the selected car's status can't be loaded but other cars are available to pick -->
+    <string name="dashboard_car_unavailable">이 차량을 불러올 수 없습니다</string>
+
+    <!-- Error details: dialog title -->
+    <string name="error_details_title">오류 상세</string>
+
+    <!-- Vehicle state shown when locked -->
+    <string name="locked">잠김</string>
+
+    <!-- Vehicle state shown when unlocked -->
+    <string name="unlocked">잠금 해제됨</string>
+
+    <!-- Content description when car is plugged in but not charging -->
+    <string name="plugged_in">충전기 연결됨</string>
+
+    <!-- Vehicle state shown when driving -->
+    <string name="driving">주행 중</string>
+
+    <!-- Vehicle state shown when charging -->
+    <string name="charging">충전 중</string>
+
+    <!-- Vehicle state shown when online -->
+    <string name="online">온라인</string>
+
+    <!-- Content description when sentry mode is active -->
+
+    <!-- Content description for inside temperature indicator -->
+    <string name="inside_temp">실내 온도</string>
+
+    <!-- Content description for outside temperature indicator -->
+    <string name="outside_temp">실외 온도</string>
+
+    <!-- Label for external/outside temperature -->
+    <string name="temp_ext_label">실외:</string>
+
+    <!-- Label for internal/inside temperature -->
+    <string name="temp_int_label">실내:</string>
+
+    <!-- Tooltip shown when climate control is active -->
+    <string name="climate_active">공조 켜짐</string>
+
+    <!-- Tooltip shown when climate control is inactive -->
+    <string name="climate_inactive">공조 꺼짐</string>
+
+    <!-- Tooltip shown when car is asleep, %s is the time when it went to sleep -->
+    <string name="asleep_since">%s부터 절전 중</string>
+
+    <!-- Tooltip shown when car is offline, %s is the time when it went offline -->
+    <string name="offline_since">%s부터 오프라인</string>
+
+    <!-- Word for yesterday used in timestamps -->
+    <string name="yesterday">어제</string>
+
+    <!-- Content description for the car image, indicates it's tappable -->
+    <string name="car_image_tap_for_stats">차량 이미지 - 누르면 통계 보기</string>
+
+    <!-- Content description for arrow button leading to stats screen -->
+    <string name="view_stats">통계 보기</string>
+
+    <!-- Content description for battery icon, indicates it's tappable -->
+    <string name="tap_for_battery_health">누르면 배터리 성능 상태 보기</string>
+
+    <!-- Battery charge limit label. %d is the percentage (e.g., "Limit: 80%") -->
+    <string name="charge_limit_format">충전 한도: %d%%</string>
+
+    <!-- Battery charge limit label when value is unavailable -->
+    <string name="charge_limit_unknown">충전 한도: --</string>
+
+    <!-- Power unit abbreviation for kilowatts -->
+    <string name="unit_kw">kW</string>
+
+    <!-- DC (Direct Current) charging indicator badge -->
+    <string name="charging_dc">DC</string>
+
+    <!-- AC (Alternating Current) charging indicator badge -->
+    <string name="charging_ac">AC</string>
+
+    <!-- Content description for warning icon when battery is above the configured warning level -->
+    <string name="high_charge_level">배터리 잔량 높음</string>
+
+    <!-- Title and message for the high SoC info dialog shown when tapping the warning icon -->
+    <string name="high_soc_warning_title">배터리 잔량 높음</string>
+    <string name="high_soc_warning_message">배터리를 100%에 가깝게 오래 두면 열화가 빨라질 수 있습니다.\n\n• NCM 배터리(대부분의 테슬라 모델): 일상 주행에는 80~90%까지 충전하세요. 100% 충전은 장거리 주행 직전에만 하세요.\n• LFP 배터리(스탠다드 레인지 Model 3/Y): 정기적으로 100% 충전하도록 설계되었으며, 테슬라도 배터리 보정을 위해 권장합니다.\n\n가능하면 완충 상태로 오래 주차해 두지 마세요.</string>
+    <!-- Footer of the same dialog, pointing at the setting that changes or hides the warning -->
+    <string name="high_soc_warning_settings_hint">설정 → 화면 표시에서 경고 기준을 바꾸거나 끌 수 있습니다.</string>
+
+    <!-- Location card section title -->
+    <string name="location">위치</string>
+
+    <!-- Elevation label in location card -->
+    <string name="elevation">고도</string>
+
+    <!-- Location card, navigation banner: spoken label for the destination the car is driving to; %1$s is the destination name -->
+    <string name="location_navigating_to">%1$s까지 안내 중</string>
+    <!-- Location card, navigation chip: spoken label for the estimated time of arrival -->
+    <string name="location_arrival_time">도착 예정 시간</string>
+    <!-- Location card, navigation chip: spoken label for the distance still to drive -->
+    <string name="location_distance_remaining">남은 거리</string>
+    <!-- Location card, navigation chip: spoken label for the predicted charge level when the car reaches the destination -->
+    <string name="location_battery_on_arrival">도착 시 배터리</string>
+    <!-- Location card, navigation banner: spoken label for the extra time traffic is adding; %1$s is a duration such as "8m" -->
+    <string name="location_traffic_delay">교통 정체로 %1$s 지연</string>
+
+    <!-- Vehicle info card section title -->
+    <string name="vehicle_info">차량 정보</string>
+
+    <!-- Activity card section title (bottom dashboard card) -->
+    <string name="activity_title">차량 기록</string>
+    <!-- "Since last charge" dashboard carousel page: title label -->
+    <string name="since_last_charge_title">마지막 충전 이후</string>
+    <!-- "Since last charge" card: sub-line under the kWh hero; %1$d is the number of drives -->
+    <plurals name="since_last_charge_drives">
+        <item quantity="other">주행 %1$d회 동안 소비</item>
+    </plurals>
+    <!-- "Since last charge" card: battery percentage points used this cycle; "SoC" is technical, do not translate -->
+    <string name="since_last_charge_soc_used">−%1$d%% SoC</string>
+    <!-- Content description for the top-right overflow/hamburger menu button -->
+    <string name="menu">메뉴</string>
+    <!-- Menu entry: opens the Sentry events / history screen -->
+    <string name="menu_sentry_events">감시 모드 이벤트</string>
+    <!-- Title of the standalone tyre pressure card -->
+    <string name="tire_pressure_title">타이어 공기압</string>
+    <!-- Tyre pressure verdict line: all tyres within normal range -->
+    <string name="tire_pressure_all_ok">모든 타이어 정상</string>
+    <!-- Tyre pressure verdict line: at least one tyre has a low-pressure warning -->
+    <string name="tire_pressure_low">공기압 낮음</string>
+    <!-- Trips hero: label above the most recent trip teaser -->
+    <string name="trip_latest_label">최근</string>
+    <!-- Trips hero empty state: shown when no road-trips have been detected yet -->
+    <string name="trips_empty_title">아직 장거리 여정이 없습니다</string>
+    <!-- Trips hero empty state hint -->
+    <string name="trips_empty_hint">DC 급속 충전으로 이어진 장거리 주행이 여기에 표시됩니다</string>
+    <!-- Trips list empty state: intro before the auto-detection rules -->
+    <string name="trips_empty_intro">다음 조건을 만족하면 장거리 여정이 자동으로 감지됩니다:</string>
+    <!-- Trips list empty state: rule 1 -->
+    <string name="trips_empty_rule_drives">연속된 주행 2회 이상</string>
+    <!-- Trips list empty state: rule 2 -->
+    <string name="trips_empty_rule_charge">그 사이에 DC 급속 충전이 1회 이상</string>
+    <!-- Trips list empty state: rule 3 -->
+    <string name="trips_empty_rule_distance">총 300 km 이상</string>
+    <!-- Trips list empty state: closing note about the two ways to get a trip -->
+    <string name="trips_empty_create_hint">자동 감지를 기다리거나 +를 눌러 직접 여정을 만드세요.</string>
+
+    <!-- Create-trip flow -->
+    <string name="trip_create_cd">여정 만들기</string>
+    <string name="trip_create_title">새 여정</string>
+    <string name="trip_create_pick_day">여정 날짜 선택</string>
+    <string name="trip_create_name_hint">여정 이름(선택)</string>
+    <string name="trip_create_add_legs">주행 또는 충전 추가</string>
+    <string name="trip_create_empty">이 여정에 포함할 주행과 충전을 고르세요</string>
+    <string name="trip_create_save">저장</string>
+    <string name="trip_create_remove">제외</string>
+
+    <!-- Navigation button to charges list -->
+    <string name="nav_charges">충전</string>
+
+    <!-- Navigation button to drives list -->
+    <string name="nav_drives">주행</string>
+
+    <!-- Navigation button to mileage/odometer screen -->
+    <string name="nav_mileage">주행거리</string>
+
+    <!-- Navigation button to software versions screen -->
+    <string name="nav_software">소프트웨어</string>
+
+    <!-- Tire pressure position labels (Front Left, Front Right, Rear Left, Rear Right) -->
+    <string name="tire_fl">좌전</string>
+    <string name="tire_fr">우전</string>
+    <string name="tire_rl">좌후</string>
+    <string name="tire_rr">우후</string>
+
+    <!-- ==================== Settings Screen ==================== -->
+    <!-- Top bar title for settings screen -->
+    <string name="settings_title">MateDroid 설정</string>
+
+    <!-- Shown while loading settings from storage -->
+    <string name="loading_settings">설정 불러오는 중…</string>
+
+    <!-- Settings hub: category names shown in the settings list, one per detail page -->
+    <string name="settings_section_connection">연결</string>
+    <string name="settings_section_connection_summary">서버 URL 및 인증 정보</string>
+    <string name="settings_section_display">화면 표시</string>
+    <string name="settings_section_display_summary">통화 및 목록 표시</string>
+    <string name="settings_section_notifications">알림</string>
+    <string name="settings_section_notifications_summary">충전, 감시 모드, 타이어 알림</string>
+    <string name="settings_section_data">데이터 및 동기화</string>
+    <string name="settings_section_data_summary">저장된 데이터 관리</string>
+    <!-- Settings hub entry for saving and restoring a backup file -->
+    <string name="settings_section_backup">백업</string>
+    <string name="settings_section_backup_summary">여정과 설정 사본 저장</string>
+    <string name="settings_section_about">정보</string>
+    <string name="settings_section_about_summary">버전 및 지원</string>
+    <string name="settings_section_debug">디버그 도구</string>
+    <string name="settings_section_debug_summary">개발자 옵션</string>
+
+    <!-- Summary shown in the settings hub when no server has been set up yet -->
+    <string name="settings_not_configured">설정 안 됨</string>
+
+    <!-- Group headers inside settings detail pages -->
+    <string name="settings_group_server">서버</string>
+    <string name="settings_group_authentication">인증</string>
+    <string name="settings_group_security">보안</string>
+    <string name="settings_group_network">네트워크</string>
+    <!-- Configurable thresholds for the "short drives / charges" rule (Display section) -->
+    <string name="settings_thresholds_hint">이 값 미만인 주행과 충전은 목록에서 숨겨집니다. 합계와 통계에는 항상 포함됩니다.</string>
+    <string name="settings_threshold_drive_duration_label">최소 주행 시간</string>
+    <string name="settings_threshold_drive_distance_label">최소 주행거리</string>
+    <string name="settings_threshold_charge_energy_label">최소 충전량</string>
+    <!-- Shown when a threshold is set to zero, i.e. that check is switched off -->
+    <string name="settings_threshold_no_minimum">제한 없음</string>
+    <!-- Content description for the threshold dropdown arrows -->
+    <string name="settings_threshold_select">값 선택</string>
+    <!-- Threshold values. Units (min, km, mi, kWh) are technical and stay untranslated -->
+    <string name="settings_threshold_value_minutes">%1$d min</string>
+    <string name="settings_threshold_value_km">%1$s km</string>
+    <string name="settings_threshold_value_mi">%1$s mi</string>
+    <string name="settings_threshold_value_kwh">%1$s kWh</string>
+
+    <!-- Configurable level for the dashboard high-charge warning (Display section) -->
+    <string name="settings_high_soc_hint">배터리 잔량이 이 값보다 높은 상태로 주차되어 있으면 대시보드에 경고가 표시됩니다. LFP 배터리(스탠다드 레인지)는 완충 상태로 두도록 설계되었으니, 해당 차량이면 \'사용 안 함\'을 고르세요.</string>
+    <string name="settings_high_soc_threshold_label">높음 경고 기준</string>
+    <!-- Shown when a charge warning is switched off -->
+    <string name="settings_soc_warning_never">사용 안 함</string>
+    <!-- A high-charge warning level, e.g. "Above 90%" -->
+    <string name="settings_high_soc_value">%1$d%% 초과</string>
+    <!-- Configurable level for the low-charge colouring (Display section) -->
+    <string name="settings_low_soc_hint">배터리 잔량이 이 값보다 낮으면 대시보드와 위젯에서 빨간색으로 표시되고, 그보다 20포인트 위까지는 주황색으로 표시됩니다.</string>
+    <string name="settings_low_soc_threshold_label">낮음 경고 기준</string>
+    <!-- A low-charge warning level, e.g. "Below 20%" -->
+    <string name="settings_low_soc_value">%1$d%% 미만</string>
+
+    <string name="settings_group_costs">비용</string>
+    <string name="settings_group_lists">목록</string>
+    <string name="settings_group_battery">배터리</string>
+    <string name="settings_group_channels">알림 채널</string>
+    <string name="settings_group_maintenance">문제 해결</string>
+    <string name="settings_group_support">지원</string>
+    <string name="settings_group_appearance_debug">모양</string>
+    <string name="settings_group_tpms_debug">타이어 공기압</string>
+    <string name="settings_group_sentry_debug">감시 모드</string>
+
+    <!-- Notifications settings page -->
+    <string name="settings_notifications_description">MateDroid 알림은 안드로이드 설정에서 관리합니다. 항목을 누르면 소리, 중요도를 바꾸거나 끌 수 있습니다.</string>
+    <string name="settings_notifications_all_title">MateDroid 전체 알림</string>
+    <string name="settings_notifications_all_hint">앱의 시스템 알림 설정 열기</string>
+
+    <!-- Save button on the connection page when not in first-run setup -->
+    <string name="settings_save_short">저장</string>
+    <!-- Snackbar confirmation after saving connection settings -->
+    <string name="settings_saved">설정이 저장되었습니다</string>
+
+    <!-- About page -->
+    <string name="settings_report_issue_hint">GitHub에서 버그 신고나 기능 요청하기</string>
+    <string name="settings_source_code">소스 코드</string>
+    <string name="settings_source_code_hint">GitHub에서 프로젝트 보기</string>
+
+    <!-- Server connection section -->
+    <string name="settings_connect_title">TeslamateApi에 연결</string>
+    <string name="settings_connect_description">연결할 TeslamateApi 서버 URL을 입력하세요.</string>
+
+    <!-- Demo mode offer, shown during first-run setup for people with no TeslaMate server
+         to point the form at (evaluating the app, or reviewing it for a store). -->
+    <string name="settings_demo_title">서버가 없나요?</string>
+    <string name="settings_demo_description">데모 차량의 1년치 샘플 데이터입니다.</string>
+    <string name="settings_demo_action">데모 체험하기</string>
+
+    <!-- Shown on the connection screen while the sample data is in use -->
+    <string name="settings_demo_active_title">데모 모드</string>
+    <string name="settings_demo_active_description">지금은 실제 차량이 아닌 데모 차량의 샘플 데이터를 보고 있습니다. 내 TeslamateApi 서버에 연결하려면 데모를 종료하세요.</string>
+    <string name="settings_demo_exit_action">데모 모드 종료</string>
+    <!-- Summary line on the settings hub while demo mode is active -->
+    <string name="settings_demo_summary">데모 모드 — 샘플 데이터</string>
+    <!-- Badge next to the car name while demo mode is active -->
+    <string name="demo_mode_badge">데모</string>
+
+    <!-- Server URL field -->
+    <string name="settings_server_url_label">서버 URL</string>
+    <string name="settings_server_url_placeholder">https://teslamate-api.example.com</string>
+
+    <!-- Secondary server URL field -->
+    <string name="settings_secondary_url_label">보조 서버 URL(선택)</string>
+    <string name="settings_secondary_url_placeholder">https://teslamate-api-internal.local</string>
+    <string name="settings_secondary_url_hint">기본 서버에 연결할 수 없을 때 사용할 대체 URL입니다. LAN/VPN 접속에 유용합니다.</string>
+
+    <!-- API token field -->
+    <string name="settings_api_token_label">API 토큰(선택)</string>
+    <string name="settings_api_token_placeholder">API 토큰</string>
+    <string name="settings_api_token_hint">TeslamateApi에 인증이 필요 없으면 비워 두세요.</string>
+
+    <!-- Content description for password visibility toggle -->
+    <string name="hide_token">토큰 숨기기</string>
+    <string name="show_token">토큰 보기</string>
+
+    <!-- HTTP Basic Auth for reverse proxy -->
+    <string name="settings_http_basic_auth_username_label">HTTP 기본 인증 사용자 이름(선택)</string>
+    <string name="settings_http_basic_auth_username_placeholder">사용자 이름</string>
+    <string name="settings_http_basic_auth_password_label">HTTP 기본 인증 비밀번호</string>
+    <string name="settings_http_basic_auth_password_placeholder">비밀번호</string>
+    <string name="settings_http_basic_auth_hint">서버가 HTTP 기본 인증을 쓰는 리버스 프록시 뒤에 있으면 입력하세요(예: MyTeslaMate 사용 시).</string>
+    <string name="hide_password">비밀번호 숨기기</string>
+    <string name="show_password">비밀번호 보기</string>
+
+    <!-- Accept invalid certificates toggle -->
+    <string name="settings_accept_invalid_certs">유효하지 않은 인증서 허용</string>
+    <string name="settings_accept_invalid_certs_hint">자체 서명 인증서를 쓰는 경우 켜세요</string>
+    <string name="settings_accept_invalid_certs_warning">인증서 검증을 끄면 중간자 공격에 취약해집니다. 신뢰할 수 있는 네트워크에서만 사용하세요.</string>
+
+    <!-- Connect timeout picker (Connection section) -->
+    <string name="settings_connect_timeout_label">연결 대기 시간</string>
+    <string name="settings_connect_timeout_hint">서버 연결을 기다리는 시간입니다. 자동은 보조 서버가 있으면 1초, 없으면 5초입니다. Tailscale Funnel처럼 연결이 느리면 늘리세요.</string>
+    <!-- The default option, showing the value it currently resolves to, e.g. "Automatic (5 s)". "s" is the unit symbol for seconds and stays untranslated -->
+    <string name="settings_connect_timeout_automatic">자동(%1$d s)</string>
+    <!-- An explicit timeout, e.g. "5 s". "s" is the unit symbol for seconds and stays untranslated -->
+    <string name="settings_connect_timeout_value">%1$d s</string>
+
+    <!-- Display settings section -->
+    <string name="settings_display_title">화면 표시 설정</string>
+
+    <!-- Currency selector -->
+    <string name="settings_currency_label">비용 표시 통화</string>
+    <string name="settings_currency_select">통화 선택</string>
+    <!-- Cost-per-kWh basis setting (issue #257): "energy added" = what ended up in the battery, "energy used" = what was drawn from the charger incl. losses -->
+    <string name="settings_cost_basis_label">kWh당 비용 계산 기준</string>
+    <string name="settings_cost_basis_added">충전된 에너지(배터리에 들어간 양)</string>
+    <string name="settings_cost_basis_used">공급된 에너지(충전기에서 끌어온 양, 손실 포함)</string>
+    <string name="settings_cost_basis_hint">충전 손실 때문에 충전기에서 끌어온 에너지는 배터리에 실제로 들어간 양보다 많습니다. kWh당 비용을 어느 값으로 나눌지 고르세요. 충전 상세에는 항상 두 값이 모두 표시됩니다.</string>
+
+    <!-- Extra settings section (collapsible) -->
+    <string name="settings_extra">추가 설정</string>
+
+    <!-- Show short drives/charges toggle -->
+    <string name="settings_show_short_label">짧은 주행·충전 표시</string>
+    <string name="settings_show_short_hint">아주 짧은 주행과 소량 충전도 목록에 표시</string>
+    <string name="more_information">자세한 정보</string>
+
+    <!-- Short drives/charges info dialog -->
+    <string name="settings_short_dialog_title">짧은 주행·충전</string>
+    <string name="settings_short_dialog_text">꺼져 있으면(기본값) 아래에서 정한 최솟값 미만인 주행과 충전은 목록에서 숨겨집니다.\n\n이 항목들도 합계, 평균, 통계에는 포함됩니다. 목록에 모든 항목을 보려면 이 설정을 켜세요.</string>
+
+    <!-- Force resync button and dialog -->
+    <string name="settings_resync_button">처음부터 다시 동기화</string>
+    <string name="settings_resyncing">다시 동기화 중…</string>
+    <string name="settings_resync_hint">주행·충전 기록을 서버에서 모두 다시 받아옵니다. TeslaMate에서 지난 기록을 고쳤거나 통계가 맞지 않을 때 사용하세요.</string>
+    <string name="settings_resync_dialog_title">처음부터 다시 동기화할까요?</string>
+    <string name="settings_resync_dialog_text_prefix">휴대폰에 저장된 주행, 충전, 통계를 모두\u0020</string>
+    <string name="settings_resync_dialog_text_delete">삭제</string>
+    <string name="settings_resync_dialog_text_suffix">하고 서버에서 전부 다시 받아옵니다.\n\n데이터 양에 따라 몇 분 걸릴 수 있습니다.</string>
+    <string name="settings_resync_confirm">다시 동기화</string>
+
+    <!-- Action buttons -->
+    <string name="settings_test_connection">연결 테스트</string>
+    <string name="settings_save">저장 후 계속</string>
+
+    <!-- Debug palette preview button -->
+    <string name="settings_palette_preview">색상 팔레트 미리보기(디버그)</string>
+
+    <!-- Test result labels -->
+    <string name="settings_primary_server">기본 서버</string>
+    <string name="settings_secondary_server">보조 서버</string>
+    <string name="settings_connected">연결됨</string>
+
+    <!-- Link to GitHub issues page shown below version number -->
+    <string name="settings_report_issue">문제 신고</string>
+
+    <!-- ==================== Drives Screen ==================== -->
+    <!-- Top bar title -->
+    <string name="drives_title">주행</string>
+
+    <!-- Content description for back button -->
+    <string name="back">뒤로</string>
+
+    <!-- Section title for drive history list -->
+    <string name="drive_history">주행 기록</string>
+
+    <!-- Empty state when no drives match filters -->
+    <string name="no_drives_found">선택한 기간에 주행 기록이 없습니다</string>
+
+    <!-- Summary card title -->
+    <string name="summary">요약</string>
+
+    <!-- Summary card labels -->
+    <string name="total_trips">총 주행 횟수</string>
+    <string name="total_distance">총 주행거리</string>
+    <string name="total_time">총 주행 시간</string>
+    <string name="max_speed">최고 속도</string>
+
+    <!-- Drive item stat labels -->
+    <string name="distance">거리</string>
+    <string name="duration">소요 시간</string>
+    <string name="battery">배터리</string>
+
+    <!-- Date filter chips -->
+    <string name="filter_today">오늘</string>
+    <string name="filter_last_7_days">최근 7일</string>
+    <string name="filter_last_30_days">최근 30일</string>
+    <string name="filter_last_90_days">최근 90일</string>
+    <string name="filter_last_year">최근 1년</string>
+    <string name="filter_all_time">전체 기간</string>
+    <!-- Custom date range filter -->
+    <string name="filter_custom">직접 지정</string>
+    <string name="filter_custom_from">시작일</string>
+    <string name="filter_custom_to">종료일</string>
+
+    <!-- Cost filter chips on the charges list -->
+    <string name="cost_filter_all">전체</string>
+    <string name="cost_filter_has_cost">비용 있음</string>
+    <string name="cost_filter_no_cost">비용 없음</string>
+    <!-- Hint shown above the charges list when the car has free Supercharging and "No cost" is selected, to clarify that Supercharger sessions are legitimately free -->
+    <string name="charges_free_supercharging_hint">이 차량은 수퍼차저 무료 충전 대상이라 수퍼차저 충전은 보통 무료입니다. 그 외 DC 충전은 비용을 따로 입력해야 할 수 있습니다.</string>
+    <!-- Cost pill on a charge row, shown in place of the cost when cost is zero. Short / capitalized; appears on the editorial-style charges list. -->
+    <string name="charge_free">무료</string>
+    <!-- Accessibility label for the draggable thumb on the right edge of the drives, charges and trips lists. Announced by screen readers; read out as the user focuses the handle. -->
+    <string name="scrollbar_drag_handle_description">드래그해서 목록을 빠르게 스크롤</string>
+
+    <!-- Distance filter chips (metric) -->
+    <string name="filter_all">전체</string>
+    <string name="filter_commute_km">출퇴근(10 km 미만)</string>
+    <string name="filter_day_trip_km">근교(10~100 km)</string>
+    <string name="filter_road_trip_km">장거리(100 km 초과)</string>
+
+    <!-- Distance filter chips (imperial) -->
+    <string name="filter_commute_mi">출퇴근(6 mi 미만)</string>
+    <string name="filter_day_trip_mi">근교(6~60 mi)</string>
+    <string name="filter_road_trip_mi">장거리(60 mi 초과)</string>
+
+    <!-- Chart titles - drives per period -->
+    <string name="chart_drives_per_day">일별 주행 횟수</string>
+    <string name="chart_drives_per_week">주별 주행 횟수</string>
+    <string name="chart_drives_per_month">월별 주행 횟수</string>
+
+    <!-- Chart titles - driving time per period -->
+    <string name="chart_time_per_day">일별 주행 시간</string>
+    <string name="chart_time_per_week">주별 주행 시간</string>
+    <string name="chart_time_per_month">월별 주행 시간</string>
+
+    <!-- Chart titles - distance per period -->
+    <string name="chart_distance_per_day">일별 주행거리</string>
+    <string name="chart_distance_per_week">주별 주행거리</string>
+    <string name="chart_distance_per_month">월별 주행거리</string>
+
+    <!-- Chart titles - top speed per period -->
+    <string name="chart_speed_per_day">일별 최고 속도</string>
+    <string name="chart_speed_per_week">주별 최고 속도</string>
+    <string name="chart_speed_per_month">월별 최고 속도</string>
+
+    <!-- ==================== Drive Detail Screen ==================== -->
+    <!-- Top bar title -->
+    <string name="drive_details_title">주행 상세</string>
+
+    <!-- Route card labels -->
+    <string name="from">출발</string>
+    <string name="to">도착</string>
+    <string name="unknown_location">알 수 없는 위치</string>
+    <string name="started">시작</string>
+    <string name="ended">종료</string>
+    <!-- %s is the duration string (e.g., "1h 23m") -->
+    <string name="duration_label">소요 시간: %s</string>
+
+    <!-- Map card title -->
+    <string name="route_map">경로</string>
+
+    <!-- Stats section titles -->
+    <string name="speed">속도</string>
+    <string name="trip">주행</string>
+    <string name="power">출력</string>
+    <string name="temperature">온도</string>
+
+    <!-- Stat labels -->
+    <string name="maximum">최대</string>
+    <string name="minimum">최소</string>
+    <string name="average">평균</string>
+    <string name="avg_distance">평균(거리 기준)</string>
+    <string name="efficiency">전비</string>
+    <string name="start">시작</string>
+    <string name="end">종료</string>
+    <string name="used">사용</string>
+    <string name="energy">에너지</string>
+    <string name="max_accel">최대(가속)</string>
+    <string name="min_regen">최소(회생)</string>
+    <!-- Drive elevation: total metres climbed over the whole drive, counting every uphill stretch -->
+    <string name="elevation_climb">상승</string>
+    <!-- Drive elevation: total metres descended over the whole drive, counting every downhill stretch -->
+    <string name="elevation_descent">하강</string>
+    <!-- Drive elevation: difference between the end and start elevation of the drive -->
+    <string name="elevation_net">고도차</string>
+    <!-- Drive elevation headline tile: climb and descent on one line, e.g. "↑120 ↓227 m".
+         %1$d is the metres/feet climbed, %2$d the metres/feet descended, %3$s the unit label. -->
+    <string name="elevation_climb_descent">↑%1$,d ↓%2$,d %3$s</string>
+    <!-- Content description for the warning icon shown next to elevation figures that only
+         cover part of a drive -->
+    <string name="elevation_partial_warning">고도 데이터 일부 누락</string>
+    <!-- Title and message for the dialog shown when tapping the incomplete-elevation warning.
+         %1$d is the percentage of the drive that has elevation data. -->
+    <string name="elevation_partial_title">고도 데이터 일부 누락</string>
+    <string name="elevation_partial_message">차량은 TeslaMate가 데이터를 조회하는 동안에만 고도를 기록합니다. 이번 주행에서는 경로의 %1$d%%에서만 기록되어 나머지 구간에는 고도 정보가 없습니다.\n\n여기 표시되는 모든 수치(상승, 하강, 고도차, 최소, 최대, 고도 변화)는 그 일부만으로 계산되므로 실제 주행과 크게 다를 수 있습니다. 예를 들어 해수면 근처에서 끝난 주행인데도 최소 고도가 높게 나올 수 있습니다.\n\n기록된 데이터 자체가 비어 있는 것이라 앱에서 다시 계산할 수 없습니다.</string>
+    <string name="outside">실외</string>
+    <string name="inside">실내</string>
+
+    <!-- Chart card titles -->
+    <string name="speed_profile">속도 변화</string>
+    <string name="power_profile">출력 변화</string>
+    <string name="battery_level">배터리 잔량</string>
+    <string name="elevation_profile">고도 변화</string>
+    <!-- Title for the speed distribution histogram in drive details -->
+
+    <!-- Weather section -->
+    <string name="weather_during_trip">주행 중 날씨</string>
+
+    <!-- ==================== Charges Screen ==================== -->
+    <!-- Top bar title -->
+    <string name="charges_title">충전</string>
+
+    <!-- Section title for charge history list -->
+    <string name="charge_history">충전 기록</string>
+
+    <!-- Filter location -->
+    <string name="filter_location">위치</string>
+    <string name="search">검색</string>
+    <string name="select_all">모두 선택</string>
+    <string name="deselect_all">모두 선택 해제</string>
+
+    <!-- Empty state when no charges match filters -->
+    <string name="no_charges_found">선택한 기간에 충전 기록이 없습니다</string>
+
+    <!-- Summary card labels -->
+    <string name="total_sessions">총 충전 횟수</string>
+    <string name="total_energy">총 충전량</string>
+    <string name="total_cost">총 비용</string>
+    <string name="avg_cost_per_session">회당 평균 비용</string>
+
+    <!-- Charge item stat labels -->
+    <string name="energy_added">충전량</string>
+    <string name="cost">비용</string>
+
+    <!-- Content description for edit cost button -->
+    <string name="edit">편집</string>
+
+    <!-- Chart titles - energy per period -->
+    <string name="chart_energy_per_day">일별 충전량</string>
+    <string name="chart_energy_per_week">주별 충전량</string>
+    <string name="chart_energy_per_month">월별 충전량</string>
+
+    <!-- Chart titles - cost per period -->
+    <string name="chart_cost_per_day">일별 비용</string>
+    <string name="chart_cost_per_week">주별 비용</string>
+    <string name="chart_cost_per_month">월별 비용</string>
+
+    <!-- Chart titles - charges count per period -->
+    <string name="chart_charges_per_day">일별 충전 횟수</string>
+    <string name="chart_charges_per_week">주별 충전 횟수</string>
+    <string name="chart_charges_per_month">월별 충전 횟수</string>
+
+    <!-- ==================== Charge Detail Screen ==================== -->
+    <!-- Top bar title -->
+    <string name="charge_details_title">충전 상세</string>
+
+    <!-- Header labels -->
+    <string name="energy_added_header">충전량</string>
+
+    <!-- Map marker title -->
+    <string name="charge_location">충전 위치</string>
+
+    <!-- Stats section titles -->
+    <string name="charger">충전기</string>
+
+    <!-- Charger stats labels -->
+    <string name="voltage_max">전압(최대)</string>
+    <string name="voltage_min">전압(최소)</string>
+    <string name="voltage_avg">전압(평균)</string>
+    <string name="current_max">전류(최대)</string>
+    <string name="current_min">전류(최소)</string>
+    <string name="current_avg">전류(평균)</string>
+
+    <!-- Cost stats labels -->
+    <string name="total">합계</string>
+    <!-- Cost-per-kWh labels qualified by basis: "added" = into the battery, "used" = from the charger incl. losses -->
+    <string name="per_kwh_added">충전 kWh당</string>
+    <string name="per_kwh_used">공급 kWh당</string>
+    <!-- Compact unit suffixes shown next to a cost value in pills/chips -->
+    <string name="per_kwh_suffix_added">/충전 kWh</string>
+    <string name="per_kwh_suffix_used">/공급 kWh</string>
+
+    <!-- Chart card titles -->
+    <string name="voltage_profile">전압 변화</string>
+    <string name="current_profile">전류 변화</string>
+
+    <!-- ==================== Battery Screen ==================== -->
+    <!-- Top bar title -->
+    <string name="battery_health_title">배터리 성능 상태</string>
+
+    <!-- Empty state -->
+    <string name="no_battery_data">배터리 데이터가 없습니다</string>
+
+    <!-- Hero caption above the estimated health percentage -->
+    <string name="battery_health_estimated">추정 배터리 성능 상태</string>
+    <!-- Caption under the health percentage printed inside the battery pictogram's fill. Shown
+         uppercased in a narrow area: keep it short (the dialog title uses battery_health_estimated). -->
+    <string name="battery_cell_health_caption">추정 성능</string>
+    <!-- Short uppercase labels under the health figure and on the range tiles: usable capacity
+         (kWh) now, the same figure when the car was new, and what was lost since. "When new" and
+         "Lost" are reused for both kWh and range; the unit next to the value disambiguates. -->
+    <string name="battery_usable_now">현재 사용 가능</string>
+    <string name="battery_when_new">신차 기준</string>
+    <string name="battery_lost">감소</string>
+    <!-- Footer label: consumption (Wh/km or Wh/mi) Tesla uses to convert kWh into rated range -->
+    <string name="battery_rated_efficiency">공인 전비</string>
+    <!-- Range tile label: rated range at 100% today -->
+    <string name="battery_range_now">현재 주행가능거리</string>
+    <!-- Card title for the current charge level and range estimates -->
+    <string name="battery_right_now">현재</string>
+    <!-- Short key at the foot of the range column (left of the pictogram): the figures there are
+         range at a 100 % charge. Shown uppercased, up to two lines. -->
+    <string name="battery_key_range_at_100">100% 충전 기준</string>
+    <!-- Short key at the foot of the energy column (right of the pictogram): the figures there are
+         usable capacity in kWh. Shown uppercased, up to two lines. -->
+    <string name="battery_key_capacity_usable">사용 가능 용량</string>
+
+    <!-- Battery health info dialog (its title is battery_health_estimated) -->
+    <string name="estimated_degradation_message">배터리 성능 상태는 Teslamate가 충전 데이터를 바탕으로 추정한 값입니다.\n\n• 성능 상태: 현재 사용 가능 용량 ÷ 신차일 때 사용 가능 용량\n• 감소: 두 값의 차이를 kWh, 공인 주행가능거리, 신차 대비 비율로 표시\n• 공인 전비: 테슬라가 kWh를 공인 주행가능거리로 환산할 때 쓰는 소비량\n\n참고: 테슬라는 공식 열화 수치를 공개하지 않으므로 추정치입니다.</string>
+
+    <!-- Current charge screen title -->
+    <string name="current_charge_title">현재 충전</string>
+
+    <!-- Short uppercase labels over the three range figures in the "Right now" card (a third of
+         the card width each; the km/mi unit and the card make "range" implicit) -->
+    <string name="battery_range_estimated_short">예상</string>
+    <string name="battery_range_rated_short">공인</string>
+    <string name="battery_range_ideal_short">이론상</string>
+
+    <!-- Range information info dialog -->
+    <string name="range_information_title">주행가능거리 정보</string>
+    <string name="range_information_message">주행가능거리를 추정하는 여러 방식입니다.\n\n• 예상 주행가능거리: 최근 주행 전비와 현재 조건을 바탕으로 계산\n• 공인 주행가능거리: 공식 EPA/WLTP 시험 거리(테슬라가 안내하는 값)\n• 이론상 주행가능거리: 공조 끔, 평지, 적정 속도 같은 최적 조건에서의 최대 거리</string>
+
+    <!-- Common dialog button -->
+    <string name="got_it">확인</string>
+
+    <!-- Content description for info icon -->
+    <string name="info">정보</string>
+
+    <!-- Close button used in dialogs -->
+    <string name="close">닫기</string>
+
+    <!-- ==================== Stats Screen ==================== -->
+    <!-- Top bar title - playful name for the detailed statistics screen -->
+    <string name="stats_title">상세 통계</string>
+
+    <!-- Empty state when syncing data from server -->
+    <string name="stats_syncing">데이터 동기화 중…</string>
+
+    <!-- Empty state when no stats are available, with instruction to pull to refresh -->
+    <string name="stats_empty">아직 통계가 없습니다.\n아래로 당겨서 동기화하세요.</string>
+
+    <!-- Sync phase: fetching summary data from server -->
+    <string name="sync_phase_summaries">주행·충전 기록 가져오는 중…</string>
+
+    <!-- Sync phase: processing individual drive details -->
+    <string name="sync_phase_drives">주행 상세 처리 중…</string>
+
+    <!-- Sync phase: processing individual charge details -->
+    <string name="sync_phase_charges">충전 상세 처리 중…</string>
+
+    <!-- Sync progress percentage. %d is the percentage (e.g., "42% synced") -->
+    <string name="stats_sync_percent">%d%% 동기화됨</string>
+
+    <!-- Sync progress card title when deep sync is running -->
+    <string name="stats_deep_sync_title">상세 통계 동기화 중</string>
+
+    <!-- Sync progress completion percentage. %d is the percentage -->
+    <string name="stats_sync_complete">%d%% 완료</string>
+
+    <!-- Geocode progress card title when location identification is running -->
+    <string name="geocode_progress_title">장소 이름 확인 중</string>
+
+    <!-- Geocode progress status. %1$d is processed count, %2$d is total count -->
+    <string name="geocode_progress_status">%2$d곳 중 %1$d곳</string>
+
+    <!-- Title of the summary card with totals and averages over all drives (the act of driving, not a single drive) -->
+    <string name="stats_driving_summary">주행</string>
+
+    <!-- Label for number of days with at least one drive -->
+    <string name="stats_driving_days">주행 일수</string>
+
+    <!-- Label for total energy consumed while driving -->
+    <string name="stats_energy_used">사용 에너지</string>
+
+    <!-- Label for average energy efficiency (Wh/km) -->
+    <string name="stats_avg_efficiency">평균 전비</string>
+
+    <!-- Label for average cost per 100 km. %1$s is the distance unit (km or mi) -->
+    <string name="stats_cost_per_distance">100 %1$s당 비용</string>
+
+    <!-- Title of the summary card with totals over all charges, including the AC/DC split (the act of charging) -->
+    <string name="stats_charging_summary">충전</string>
+
+    <!-- Label for average cost per kWh of energy -->
+    <string name="stats_avg_cost_kwh_added">평균 kWh 단가</string>
+    <string name="stats_avg_cost_kwh_used">평균 kWh 단가</string>
+
+    <!-- Count of records (trophies) on one category shelf of Stats for Nerds, shown in caps next to the shelf title. %d is the count -->
+    <plurals name="stats_trophies_count">
+        <item quantity="other">트로피 %d개</item>
+    </plurals>
+
+    <!-- Record category: driving-related records -->
+    <string name="stats_category_drives">주행</string>
+
+    <!-- Record category: battery and charging records -->
+    <string name="stats_category_battery">배터리</string>
+
+    <!-- Record category: weather and altitude records -->
+    <string name="stats_category_weather">날씨 및 고도</string>
+
+    <!-- Record category: distance and gap records -->
+    <string name="stats_category_misc">기타</string>
+
+    <!-- Record: longest single drive by distance -->
+    <string name="record_longest_drive">최장 주행</string>
+
+    <!-- Record: fastest speed ever recorded -->
+    <string name="record_top_speed">최고 속도</string>
+
+    <!-- Record: most efficient drive (lowest Wh/km) -->
+    <string name="record_most_efficient">최고 전비</string>
+
+    <!-- Record: longest consecutive days of driving -->
+    <string name="record_longest_streak">연속 주행일</string>
+
+    <!-- Record: day with most number of drives -->
+    <string name="record_busiest_day">최다 주행일</string>
+
+    <!-- Record: count of unique countries visited while driving -->
+    <string name="record_countries_visited">방문 국가 수</string>
+
+    <!-- Record: charge session with biggest battery percentage gain -->
+    <string name="record_biggest_gain">최대 충전 폭</string>
+
+    <!-- Record: drive with biggest battery percentage loss -->
+    <string name="record_biggest_drain">최대 소모 폭</string>
+
+    <!-- Record: charge session with most energy added -->
+    <string name="record_biggest_charge">최대 충전량</string>
+
+    <!-- Record: highest charging power achieved -->
+    <string name="record_peak_power">최대 충전 출력</string>
+
+    <!-- Record: most expensive single charge session -->
+    <string name="record_most_expensive">최고 비용</string>
+
+    <!-- Record: highest cost per kWh for a charge -->
+    <string name="record_priciest_kwh_added">최고 단가(충전)</string>
+    <string name="record_priciest_kwh_used">최고 단가(공급)</string>
+
+    <!-- Record: highest elevation reached while driving -->
+    <string name="record_highest_point">최고 고도</string>
+
+    <!-- Record: most elevation gain in a single drive -->
+    <string name="record_most_climbing">최대 누적 상승</string>
+
+    <!-- Record: drive with highest outside temperature -->
+    <string name="record_hottest_drive">최고 기온 주행</string>
+
+    <!-- Record: drive with lowest outside temperature -->
+    <string name="record_coldest_drive">최저 기온 주행</string>
+
+    <!-- Record: charge session with highest outside temperature -->
+    <string name="record_hottest_charge">최고 기온 충전</string>
+
+    <!-- Record: charge session with lowest outside temperature -->
+    <string name="record_coldest_charge">최저 기온 충전</string>
+
+    <!-- Record: highest cabin (interior) temperature measured while driving -->
+    <string name="record_hottest_cabin">최고 실내 온도</string>
+
+    <!-- Record: lowest cabin (interior) temperature measured while driving -->
+    <string name="record_coldest_cabin">최저 실내 온도</string>
+
+    <!-- Record: longest distance traveled between two charges -->
+    <string name="record_longest_range">1회 충전 최장 주행</string>
+
+    <!-- Record: longest period without charging the vehicle -->
+    <string name="record_longest_no_charging">최장 무충전 기간</string>
+
+    <!-- Record: longest period without driving the vehicle -->
+    <string name="record_longest_no_driving">최장 무주행 기간</string>
+
+    <!-- Record: day with most distance traveled -->
+    <string name="record_most_distance_day">일일 최장 거리</string>
+
+    <!-- Format for streak duration. %d is number of days -->
+    <string name="format_days">%.1f일</string>
+
+    <!-- Unit shown under a record's big number of days (e.g. "12" over "days"). Lowercase, no number -->
+    <string name="record_unit_days">일</string>
+
+    <!-- Unit shown under a record's big number of drives (e.g. "9" over "drives"). Lowercase, no number -->
+    <string name="record_unit_drives">회 주행</string>
+
+    <!-- Unit shown under the big number of countries visited (e.g. "4" over "countries"). No number in the text -->
+    <plurals name="record_unit_countries">
+        <item quantity="other">개국</item>
+    </plurals>
+
+    <!-- Format for number of charge sessions. %,d is the count with thousands separator -->
+    <string name="format_charges_count">충전 %,d회</string>
+
+    <!-- Debug dialog title for viewing sync logs -->
+    <string name="stats_sync_logs_title">동기화 로그</string>
+
+    <!-- Dialog title for gap record (period without activity). %s is "Charging" or "Driving" -->
+    <string name="stats_gap_dialog_title">최장 무%s 기간</string>
+
+    <!-- Gap type: charging -->
+    <string name="gap_type_charging">충전</string>
+
+    <!-- Gap type: driving -->
+    <string name="gap_type_driving">주행</string>
+
+    <!-- Dialog title for range record details -->
+    <string name="stats_range_record_title">1회 충전 최장 주행</string>
+
+    <!-- Label for number of drives in range record. %d is the count -->
+    <string name="stats_drives_count">주행(%d)</string>
+
+    <!-- Empty state when no drives found in range record dialog -->
+    <string name="stats_no_drives_found">주행 기록이 없습니다</string>
+
+    <!-- Content description for arrow indicating tappable record -->
+    <string name="view_details">자세히 보기</string>
+
+    <!-- Content description for arrow to view drive details -->
+    <string name="view_drive">주행 보기</string>
+
+    <!-- ==================== Countries Visited Screen ==================== -->
+    <!-- Top bar title for countries visited screen -->
+    <string name="countries_visited_title">방문한 국가</string>
+
+    <!-- Label for first visit date to a country. %s is the formatted date -->
+    <string name="country_first_visit">첫 방문: %s</string>
+
+    <!-- Label for last visit date to a country. %s is the formatted date -->
+    <string name="country_last_visit">마지막 방문: %s</string>
+
+    <!-- Plural for number of drives in a country -->
+    <plurals name="drives_count">
+        <item quantity="other">회 주행</item>
+    </plurals>
+
+    <!-- Plural for number of charges in a country -->
+    <plurals name="charges_count">
+        <item quantity="other">충전 %d회</item>
+    </plurals>
+
+    <!-- Sort option: sort by first visit date -->
+    <string name="sort_by_first_visit">첫 방문순</string>
+
+    <!-- Sort option: sort alphabetically by name -->
+    <string name="sort_alphabetically">이름순</string>
+
+    <!-- Sort option: sort by number of drives -->
+    <string name="sort_by_drive_count">주행 횟수순</string>
+
+    <!-- Sort option: sort by total distance -->
+    <string name="sort_by_distance">거리순</string>
+
+    <!-- Sort option: sort by total energy charged -->
+    <string name="sort_by_energy">충전량순</string>
+
+    <!-- Sort option: sort by number of charges -->
+    <string name="sort_by_charges">충전 횟수순</string>
+
+    <!-- Empty state when no countries have been recorded -->
+    <string name="no_countries_found">아직 기록된 국가가 없습니다. 주행 상세를 먼저 동기화해야 합니다.</string>
+
+    <!-- Content description for sort button -->
+    <string name="sort">정렬</string>
+
+    <!-- ==================== Regions Visited Screen ==================== -->
+    <!-- Top bar title for regions visited screen. %s is the country name -->
+    <string name="regions_visited_title">%s 지역</string>
+
+    <!-- Plural for number of regions. %d is the count -->
+
+    <!-- Empty state when no regions have been recorded -->
+    <string name="no_regions_found">아직 기록된 지역이 없습니다.</string>
+
+    <!-- Header card title showing country totals -->
+
+    <!-- Map showing charge locations in the country -->
+    <!-- Plural for number of charges on the map. %d is the count -->
+    <plurals name="format_charges_on_map">
+        <item quantity="other">충전 %d회</item>
+    </plurals>
+
+    <!-- Map showing drive start locations in the country -->
+    <!-- Plural for number of drives on the map. %d is the count -->
+    <plurals name="format_drives_on_map">
+        <item quantity="other">주행 %d회</item>
+    </plurals>
+
+    <!-- Map mode toggle labels -->
+    <string name="map_mode_charges">충전</string>
+    <string name="map_mode_drives">주행</string>
+
+    <!-- Legend label for drive start marker -->
+    <string name="drive_start_legend">출발</string>
+
+    <!-- Year filter chip for all years -->
+    <string name="all_years">전체</string>
+
+    <!-- ==================== Mileage Screen ==================== -->
+    <!-- Top bar title for mileage screen -->
+    <string name="mileage_title">주행거리</string>
+
+    <!-- Empty state when no drive data is available -->
+    <string name="mileage_no_data">주행 데이터가 없습니다</string>
+
+    <!-- Empty state when no drive data for a specific year. %d is the year -->
+    <string name="mileage_no_data_year">%d년 주행 데이터가 없습니다</string>
+
+    <!-- Chart title: mileage grouped by year -->
+    <string name="mileage_by_year">연도별 주행거리</string>
+
+    <!-- Chart title: mileage grouped by month -->
+    <string name="mileage_by_month">월별 주행거리</string>
+
+    <!-- Chart title: mileage grouped by day -->
+    <string name="mileage_by_day">일별 주행거리</string>
+
+    <!-- Format for number of days with data. %d is the count -->
+    <string name="format_days_count">%d일</string>
+
+    <!-- Section header for recent trips list -->
+    <string name="mileage_recent_trips">최근 주행</string>
+
+    <!-- Section header for drives list in day detail -->
+    <string name="mileage_drives">주행</string>
+
+    <!-- Summary label: Total distance -->
+    <string name="mileage_total">합계</string>
+
+    <!-- Summary label: average per year -->
+    <string name="mileage_avg_year">연평균</string>
+
+    <!-- Summary label: average per month -->
+    <string name="mileage_avg_month">월평균</string>
+
+    <!-- Summary label: number of drives -->
+    <string name="mileage_drive_count">주행 횟수</string>
+
+    <!-- Info dialog title for average per year calculation -->
+    <string name="mileage_avg_year_title">연평균 주행거리</string>
+
+    <!-- Info dialog explaining average per year calculation. %1$s is the date, %2$d is the number of days -->
+    <string name="mileage_avg_year_message">첫 주행 기록(%1$s, %2$d일 전) 이후의 하루 평균 주행거리로 계산합니다.\n\n계산식: 총 주행거리 ÷ 일수 × 365</string>
+
+    <!-- Content description for info button explaining calculation -->
+    <string name="info_about_calculation">계산 방식 안내</string>
+
+    <!-- ==================== Software Versions Screen ==================== -->
+    <!-- Top bar title for software updates screen -->
+    <string name="software_title">소프트웨어 버전</string>
+
+    <!-- Date filter: last 6 months -->
+    <string name="filter_last_6_months">최근 6개월</string>
+
+    <!-- Section header for update history list -->
+    <string name="software_update_history">업데이트 기록</string>
+
+    <!-- Empty state when no software updates found -->
+    <string name="software_no_updates">소프트웨어 업데이트 기록이 없습니다</string>
+
+    <!-- Overview card title -->
+    <string name="software_overview">개요</string>
+
+    <!-- Label for total number of updates -->
+    <string name="software_total_updates">총 업데이트 횟수</string>
+
+    <!-- Label for average interval between updates -->
+    <string name="software_avg_interval">평균 간격</string>
+
+    <!-- Format for average interval in days. %d is the number of days -->
+    <string name="format_interval_days">%d일</string>
+
+    <!-- Label for newest software version -->
+    <string name="software_newest">최신</string>
+
+    <!-- Label for oldest software version -->
+    <string name="software_oldest">최초</string>
+
+    <!-- Chart title: updates grouped by month -->
+    <string name="software_updates_per_month">월별 업데이트</string>
+
+    <!-- Tooltip format for chart. %d is the count -->
+    <string name="format_updates_count">업데이트 %d회</string>
+
+    <!-- Format for single update in chart -->
+    <string name="format_updates_decimal">업데이트 %.0f회</string>
+
+    <!-- Content description for release notes link -->
+    <string name="software_view_release_notes">릴리스 노트 보기</string>
+
+    <!-- Badge label for current installed version -->
+    <string name="software_current_version">현재 버전</string>
+
+    <!-- Content description for longest installed badge icon -->
+    <string name="software_longest_installed">가장 오래 사용한 버전</string>
+
+    <!-- Badge label for version installed for longest time -->
+    <string name="software_longest">최장 사용</string>
+
+    <!-- Label for installation date of software -->
+    <string name="software_installed">설치일</string>
+
+    <!-- Label for number of days a version was installed -->
+    <string name="software_days">사용 일수</string>
+
+    <!-- Label for update installation duration -->
+    <string name="software_duration">설치 시간</string>
+
+    <!-- ==================== Common Components ==================== -->
+    <!-- Content description for fullscreen mode button in charts -->
+    <string name="fullscreen">전체 화면</string>
+
+    <!-- Content description for exit fullscreen button -->
+    <string name="exit_fullscreen">전체 화면 종료</string>
+
+    <!-- ==================== Weather Card ==================== -->
+    <!-- Title for weather along the way card -->
+    <string name="weather_card_title">경로상 날씨</string>
+
+    <!-- Loading state while fetching weather data -->
+    <string name="weather_loading">날씨 데이터 불러오는 중…</string>
+
+    <!-- Empty state when weather data is unavailable -->
+    <string name="weather_unavailable">날씨 데이터를 불러올 수 없습니다</string>
+
+    <!-- Table header: time column -->
+    <string name="weather_time">시간</string>
+
+    <!-- Table header: distance column -->
+    <string name="weather_distance">거리</string>
+
+    <!-- Table header: weather column -->
+    <string name="weather_weather">날씨</string>
+
+    <!-- Distance marker for route start point -->
+    <string name="weather_start">출발</string>
+
+    <!-- Distance marker for route end point -->
+    <string name="weather_end">도착</string>
+
+    <!-- Weather condition: clear sky -->
+    <string name="weather_clear">맑음</string>
+
+    <!-- Weather condition: partly cloudy -->
+    <string name="weather_partly_cloudy">구름 조금</string>
+
+    <!-- Weather condition: foggy -->
+    <string name="weather_fog">안개</string>
+
+    <!-- Weather condition: light rain/drizzle -->
+    <string name="weather_drizzle">약한 비</string>
+
+    <!-- Weather condition: rain -->
+    <string name="weather_rain">비</string>
+
+    <!-- Weather condition: snow -->
+    <string name="weather_snow">눈</string>
+
+    <!-- Weather condition: thunderstorm -->
+    <string name="weather_thunderstorm">뇌우</string>
+
+    <!-- ==================== Tire Pressure Notifications ==================== -->
+    <!-- Notification channel name for tire pressure alerts -->
+    <string name="tpms_channel_name">타이어 공기압 알림</string>
+
+    <!-- Notification channel description -->
+    <string name="tpms_channel_description">타이어 공기압이 낮으면 알림</string>
+
+    <!-- Notification title when tire pressure warning is detected -->
+    <string name="tpms_notification_title">타이어 공기압 경고</string>
+
+    <!-- Notification body when tires have low pressure. %1$s is car name, %2$s is comma-separated tire list -->
+    <string name="tpms_notification_body">%1$s: %2$s 공기압 낮음</string>
+
+    <!-- Notification body when all tires are back to normal. %s is car name -->
+    <string name="tpms_notification_cleared">%s: 모든 타이어 정상</string>
+
+    <!-- Full tire position names for notifications -->
+    <string name="tire_fl_full">왼쪽 앞</string>
+    <string name="tire_fr_full">오른쪽 앞</string>
+    <string name="tire_rl_full">왼쪽 뒤</string>
+    <string name="tire_rr_full">오른쪽 뒤</string>
+
+    <!-- Debug buttons for TPMS testing -->
+    <string name="debug_tpms_simulate_warning">TPMS 경고 시뮬레이션</string>
+    <string name="debug_tpms_clear_state">TPMS 상태 초기화</string>
+    <string name="debug_tpms_run_now">지금 TPMS 확인 실행</string>
+    <!-- Debug: simulate a sentry event for testing notifications -->
+    <string name="debug_sentry_simulate_event">감시 모드 이벤트 시뮬레이션</string>
+
+    <!-- ==================== Charging Notifications ==================== -->
+    <!-- Notification channel name for charging session alerts -->
+    <string name="charging_channel_name">충전 진행 알림</string>
+
+    <!-- Notification channel description -->
+    <string name="charging_channel_description">충전 중 실시간 업데이트</string>
+
+    <!-- Notification title during charging. %s is car name -->
+    <string name="charging_notification_title">%s - 충전 중</string>
+    <string name="charging_notification_loading">충전 상태 확인 중…</string>
+    <!-- Notification title when DC charge is complete but cable still plugged. %s is car name -->
+    <string name="charging_notification_dc_finished_title">%s — 충전 완료</string>
+    <!-- Notification content when DC charge is complete but cable still plugged -->
+    <string name="charging_notification_dc_finished_content">충전 케이블을 분리해 DC 충전 자리를 비워 주세요</string>
+    <!-- Warning banner title on the live charge screen when DC charge finished but still plugged -->
+    <string name="dc_unplug_warning_title">충전 완료</string>
+    <!-- Warning banner message on the live charge screen -->
+    <string name="dc_unplug_warning_message">다른 사람이 쓸 수 있도록 충전 케이블을 분리해 DC 충전 자리를 비워 주세요</string>
+
+    <!-- ==================== Sentry Notifications ==================== -->
+    <!-- Notification channel name for sentry mode alerts -->
+    <string name="sentry_channel_name">감시 모드 알림</string>
+
+    <!-- Notification channel description -->
+    <string name="sentry_channel_description">감시 모드가 차량 주변에서 이벤트를 감지하면 알림</string>
+
+    <!-- Notification channel name for the live navigation notification -->
+    <string name="navigation_channel_name">내비게이션</string>
+    <!-- Notification channel description -->
+    <string name="navigation_channel_description">목적지로 주행 중일 때 목적지, 남은 거리, 도착 시간 표시</string>
+    <!-- Navigation notification, main line; %1$s is the time left such as "23m", %2$s the clock time of arrival -->
+    <string name="navigation_notification_eta">%1$s · %2$s 도착 예정</string>
+    <!-- Navigation notification, main line when traffic is adding time; %1$s is the time left, %2$s the traffic delay, %3$s the clock time of arrival -->
+    <string name="navigation_notification_eta_traffic">%1$s(정체 +%2$s) · %3$s 도착 예정</string>
+    <!-- Navigation notification, header line; %1$s is the distance left, %2$d the battery percentage predicted on arrival -->
+    <string name="navigation_notification_remaining_energy">%1$s · 도착 시 %2$d%%</string>
+
+    <!-- Notification title for sentry alert. %s is car name -->
+    <string name="sentry_notification_title">%s - 감시 모드 알림</string>
+
+    <!-- Notification body for sentry events (plurals) -->
+    <plurals name="sentry_notification_body">
+        <item quantity="other">이벤트 %d건 감지됨</item>
+    </plurals>
+
+    <!-- Notification action button to open the Tesla app -->
+    <string name="sentry_action_open_tesla">테슬라 앱 열기</string>
+
+    <!-- ==================== Sentry History Screen ==================== -->
+    <!-- Title for the sentry alert history screen -->
+    <string name="sentry_history_title">감시 모드 기록</string>
+    <!-- Header for the current sentry session section -->
+    <string name="sentry_history_current_session">현재 세션</string>
+    <!-- Message shown when no alerts were detected in the current session -->
+    <string name="sentry_history_no_alerts">지금까지 감지된 이벤트 없음</string>
+    <!-- Header for past alert history -->
+    <string name="sentry_history_past">이전 이벤트</string>
+    <!-- Label for a single sentry alert row, showing the time -->
+    <string name="sentry_alert_detected">이벤트 감지됨</string>
+    <!-- Message shown when there is no history at all -->
+    <string name="sentry_history_empty">감시 모드 이벤트 기록이 없습니다</string>
+    <!-- Relative date label for today -->
+    <string name="sentry_history_today">오늘</string>
+    <!-- Relative date label for yesterday -->
+    <string name="sentry_history_yesterday">어제</string>
+
+    <!-- ==================== Trips ==================== -->
+    <!-- Navigation button label -->
+    <string name="nav_trips">여정</string>
+    <!-- Trips list screen title -->
+    <string name="trips_title">여정</string>
+    <!-- Empty state when no trips detected -->    <!-- Warning when deep sync is incomplete -->
+    <!-- Trip detail screen title -->
+    <string name="trip_detail_title">여정 상세</string>
+    <!-- Trip summary section header -->
+    <string name="trip_summary">여정 요약</string>
+    <!-- Trip legs section header -->
+    <string name="trip_legs">여정 구간</string>
+    <!-- Trip route map header -->
+    <!-- Number of charge stops -->
+    <!-- Trip list row: no charge stops -->
+    <string name="trip_no_stops">충전 없음</string>
+    <!-- Trip list row: exactly one charge stop -->
+    <string name="trip_one_stop">충전 1회</string>
+    <!-- Trip list row: multiple charge stops. %1$d is the count -->
+    <string name="trip_n_stops">충전 %1$d회</string>
+    <!-- Driving time label -->
+    <string name="trip_driving_time">주행 시간</string>
+    <!-- Total time (wall clock) label -->
+    <!-- Energy consumed label -->
+    <!-- Energy charged label -->
+    <string name="trip_energy_charged">충전량</string>
+    <!-- Charge cost label -->
+    <string name="trip_charge_cost">충전 비용</string>
+    <!-- Average consumption tile label on trip detail (value shown in Wh/km or Wh/mi) -->
+    <string name="consumption">평균 전비</string>
+    <!-- Cost-per-distance tile label on trip detail; %1$s is the distance unit (km or mi) -->
+    <string name="trip_cost_per_100">100 %1$s당 비용</string>
+    <!-- Drive leg label with number -->
+    <string name="trip_leg_drive">주행 %1$d</string>
+    <!-- Charge leg label with number -->
+    <string name="trip_leg_charge">충전 %1$d</string>
+
+    <!-- Section title for the horizontal trip timeline bar under the map, visualizes durations of drive/charge/parking segments -->
+    <string name="trip_timeline_title">타임라인</string>
+
+    <!-- Tooltip label for a drive segment on the trip timeline -->
+    <string name="trip_timeline_driving">주행</string>
+
+    <!-- Tooltip label for a DC fast-charge segment on the trip timeline. DC is a technical unit and MUST NOT be translated. -->
+    <string name="trip_timeline_charging_dc">DC 충전</string>
+
+    <!-- Tooltip label for an AC charge segment on the trip timeline. AC is a technical unit and MUST NOT be translated. -->
+    <string name="trip_timeline_charging_ac">AC 충전</string>
+
+    <!-- Tooltip label for a parking gap segment on the trip timeline (time between legs when the car is idle) -->
+    <string name="trip_timeline_parked">주차</string>
+
+    <!-- Button label: opens a bottom sheet to add a drive or charge to this trip -->
+    <string name="trip_edit_add_leg">주행 또는 충전 추가</string>
+
+    <!-- Button label: opens a bottom sheet to merge another trip into this one -->
+    <string name="trip_edit_merge_trip">여정 합치기</string>
+
+    <!-- Bottom sheet title for picking a drive or charge to add -->
+    <string name="trip_edit_add_leg_title">이 여정에 추가</string>
+
+    <!-- Empty-state message when no eligible drives or charges are nearby -->
+    <string name="trip_edit_add_leg_empty">근처에 주행이나 충전 기록이 없습니다</string>
+
+    <!-- Bottom sheet title for picking another trip to merge with -->
+    <string name="trip_edit_merge_title">다른 여정 합치기</string>
+
+    <!-- Empty-state message when no adjacent trips exist within the 2-week window -->
+    <string name="trip_edit_merge_empty">2주 이내에 다른 여정이 없습니다</string>
+
+    <!-- Confirmation dialog title before merging two trips -->
+    <string name="trip_edit_merge_confirm_title">여정을 합칠까요?</string>
+
+    <!-- Confirmation dialog body — explains that the user can undo by deleting the merged trip -->
+    <string name="trip_edit_merge_confirm_body">이 여정들을 하나로 합칩니다. 합친 여정을 삭제하면 되돌릴 수 있습니다.</string>
+
+    <!-- Primary action label on the merge confirmation dialog -->
+    <string name="trip_edit_merge_confirm">합치기</string>
+
+    <!-- Overflow menu action: delete the currently viewed trip -->
+    <string name="trip_edit_delete">여정 삭제</string>
+
+    <!-- Confirmation dialog title before deleting a saved trip -->
+    <string name="trip_edit_delete_confirm_title">이 여정을 삭제할까요?</string>
+
+    <!-- Confirmation dialog body — explains that auto-detected originals will come back -->
+    <string name="trip_edit_delete_confirm_body">편집한 내용이 사라지고, 자동 감지된 여정이 다시 나타납니다.</string>
+
+    <!-- Generic delete button label -->
+    <string name="delete">삭제</string>
+
+    <!-- Card on drive/charge detail: informs the user this leg belongs to a saved trip. %s is the trip route like "Rome → Paris". -->
+    <string name="part_of_trip">%s 여정에 포함됨</string>
+
+    <!-- Button on the part-of-trip card: detach this leg from the trip -->
+    <string name="part_of_trip_remove">제외</string>
+
+    <!-- Dialog title when the user taps Remove on the part-of-trip card -->
+    <string name="part_of_trip_remove_confirm_title">여정에서 제외할까요?</string>
+
+    <!-- Dialog body explaining the consequence. %s is the trip route. -->
+    <string name="part_of_trip_remove_confirm_body">이 구간은 더 이상 %s 여정에 포함되지 않습니다.</string>
+
+    <!-- Content description and tooltip for the pencil icon that opens the rename dialog -->
+    <string name="trip_rename_action">이름 바꾸기</string>
+
+    <!-- Title of the rename dialog -->
+    <string name="trip_rename_dialog_title">여정 이름 바꾸기</string>
+
+    <!-- Label/placeholder for the text field inside the rename dialog -->
+    <string name="trip_rename_field_label">여정 이름</string>
+
+    <!-- Hint text below the rename text field explaining that clearing it restores the default label -->
+    <string name="trip_rename_field_hint">비워 두면 기본 이름을 사용합니다</string>
+
+    <!-- Generic Save button label used in dialogs -->
+    <string name="save">저장</string>
+
+    <!-- Generic Add button label used in selection UIs -->
+    <string name="add">추가</string>
+
+    <!-- Content description of the icon in the Add-leg sheet header that switches to multi-select mode -->
+    <string name="trip_edit_select_multiple">여러 개 선택</string>
+
+    <!-- Title shown in multi-select mode indicating how many legs are currently selected -->
+    <string name="trip_edit_selected_count">%d개 선택됨</string>
+
+    <!-- ==================== Car Image Picker ==================== -->
+    <!-- Dialog title for selecting car appearance (long-press on car image) -->
+    <string name="car_picker_title">차량 외관 선택</string>
+
+    <!-- Label for model variant selector section -->
+    <string name="car_picker_model_variant">모델 세부 사양</string>
+
+    <!-- Label for wheel style selector section -->
+    <string name="car_picker_wheel_style">휠 디자인</string>
+
+    <!-- Button to confirm the car image selection -->
+
+    <!-- Button to reset to automatic detection -->
+
+    <!-- Content description for reset to default button -->
+    <string name="car_picker_reset_default">감지된 기본값으로 되돌리기</string>
+
+    <!-- Hint text shown below wheel carousel -->
+    <string name="car_picker_tap_to_select">차량 이미지를 눌러 선택하세요</string>
+
+    <!-- Hint text shown when a car is selected, tap again to confirm -->
+    <string name="car_picker_tap_to_confirm">한 번 더 누르면 확정됩니다</string>
+
+    <!-- Model Y variant names -->
+    <string name="car_variant_my_legacy">MY 2025 이전</string>
+    <string name="car_variant_my_standard">MY 2025 스탠다드</string>
+    <string name="car_variant_my_premium">MY 2025 프리미엄</string>
+    <string name="car_variant_my_performance">MY 2025 퍼포먼스</string>
+
+    <!-- Model 3 variant names -->
+    <string name="car_variant_m3_legacy">M3 2024 이전</string>
+    <string name="car_variant_m3_highland">M3 2024+</string>
+    <string name="car_variant_m3_highland_perf">M3 2024+ 퍼포먼스</string>
+
+    <!-- ==================== Live Charge Screen ==================== -->
+    <!-- Live indicator badge shown during active charging -->
+    <string name="current_charge_live">실시간</string>
+    <!-- Elapsed time label for live counter -->
+    <string name="current_charge_elapsed">경과 시간</string>
+    <!-- Estimated completion time label -->
+    <string name="current_charge_estimated_end">예상 종료 시간</string>
+    <!-- Shown when API version is too old -->
+    <string name="current_charge_unsupported">현재 충전 모니터링에는 TeslaMate API 1.24 이상이 필요합니다</string>
+    <!-- Shown when the car is not currently charging -->
+    <string name="current_charge_not_charging">지금은 충전 중이 아닙니다</string>
+
+    <!-- Shown while the car reports charging but the charge data hasn't appeared in the API yet -->
+    <string name="current_charge_starting">충전 시작됨 — 첫 데이터를 기다리는 중…</string>
+    <!-- Chart title for voltage and current dual-axis chart -->
+    <string name="voltage_and_current_profile">전압·전류 변화</string>
+    <!-- SoC labels for the 3-column row in live charge header -->
+    <string name="soc_start">시작</string>
+    <string name="soc_now">현재</string>
+    <string name="soc_target">목표</string>
+    <!-- Compact energy/power row labels -->
+    <string name="soc_energy_added">충전량</string>
+    <string name="soc_instant_power">현재 출력</string>
+
+    <!-- ==================== Home Screen Widget ==================== -->
+    <!-- Widget description shown in the system widget picker -->
+    <string name="widget_description">테슬라 배터리 상태</string>
+
+    <!-- Title of the car selection screen shown when configuring the widget -->
+    <string name="widget_select_car_title">위젯에 표시할 차량 선택</string>
+
+    <!-- Shown on the widget while data is being loaded for the first time -->
+    <string name="widget_loading">불러오는 중…</string>
+
+    <!-- Shown on the widget when the car ID is not yet configured -->
+    <string name="widget_error_configure">눌러서 설정</string>
+
+    <!-- Tap hint shown on the widget (accessibility / tooltip) -->
+
+    <!-- ==================== Notification Permission Dialog ==================== -->
+    <!-- Title of the one-time dialog asking the user to enable notifications -->
+    <string name="notification_permission_title">알림 받기</string>
+    <!-- Body text explaining why notifications are useful -->
+    <string name="notification_permission_message">MateDroid는 감시 모드 이벤트, 타이어 공기압 경고, 충전 상태를 알려 드릴 수 있습니다. 알림을 켜고 차량 소식을 받아 보세요.</string>
+    <!-- Confirm button to trigger the system notification permission prompt -->
+    <string name="notification_permission_grant">알림 켜기</string>
+
+    <!-- ==================== Where Was I Screen ==================== -->
+    <!-- Title of the "Where was I that day?" feature card on dashboard -->
+    <string name="where_was_i_title">그날 어디 있었지?</string>
+    <!-- Hint text on the tappable chip to pick a date -->
+    <string name="where_was_i_hint">날짜 선택</string>
+    <!-- Screen title for the Where Was I result screen -->
+    <string name="where_was_i_screen_title">그때 어디 있었지?</string>
+    <!-- Label when the car was driving -->
+    <string name="where_was_i_driving">주행 중</string>
+    <!-- Label when the car was charging -->
+    <string name="where_was_i_charging">충전 중</string>
+    <!-- Label when the car was parked -->
+    <string name="where_was_i_parked">주차 중</string>
+    <!-- Button to confirm date/time selection -->
+    <string name="where_was_i_go">찾기</string>
+    <!-- Date picker dialog title -->
+    <!-- Time picker dialog title -->
+    <!-- Tap hint on driving/charging state cards -->
+    <!-- Error when no data available for the selected date -->
+    <string name="where_was_i_no_data">이 날짜에는 데이터가 없습니다</string>
+    <!-- Tooltip shown when tapping the map pin on the Where Was I screen -->
+    <string name="you_were_here">여기 있었어요!</string>
+    <!-- Parked duration shown on the Where Was I screen, e.g. "Parked for 2 days, 4h" -->
+    <string name="parked_for">주차 시간 %s</string>
+    <!-- "Since" date of last activity, e.g. "since 22 Mar 2026, 11:52" -->
+    <string name="parked_since">주차 시작 %s</string>
+    <!-- Sentence shown on the Where Was I card when the car was driving toward a destination, e.g. "Heading to Home" -->
+    <string name="where_was_i_heading_to">%s(으)로 이동 중</string>
+    <!-- Sentence shown on the Where Was I card when the car was charging at a location, e.g. "Charging at Tesla Supercharger" -->
+    <string name="where_was_i_charging_at">%s에서 충전 중</string>
+    <!-- Sentence shown on the Where Was I card when the car was parked at a location, e.g. "Parked at Home" -->
+    <string name="where_was_i_parked_at">%s에 주차 중</string>
+    <!-- Content description for the icon button that opens the location in the user's external maps app -->
+    <string name="where_was_i_open_in_maps">지도에서 열기</string>
+
+    <!-- Duration formatting (compact units). %1$d/%2$d are counts. These are abbreviations
+         shown in lists/charts/stat pills; keep them short and locale-conventional. -->
+    <string name="duration_minutes">%1$d분</string>
+    <string name="duration_hours">%1$d시간</string>
+    <string name="duration_hours_minutes">%1$d시간 %2$d분</string>
+    <string name="duration_days">%1$d일</string>
+    <string name="duration_days_hours">%1$d일 %2$d시간</string>
+    <string name="duration_weeks">%1$d주</string>
+    <string name="duration_weeks_days">%1$d주 %2$d일</string>
+    <string name="duration_months">%1$d개월</string>
+    <string name="duration_months_weeks">%1$d개월 %2$d주</string>
+    <!-- Compact week-of-year label for chart X axes, e.g. "W23" -->
+    <string name="chart_week_label">%1$d주차</string>
+    <!-- Charge detail: toggle that expands/collapses the secondary stats and charts -->
+    <string name="more_details">자세히</string>
+    <string name="hide_details">간단히</string>
+    <!-- Charge detail hero: label for the maximum/peak charging power figure -->
+    <string name="peak">최대</string>
+    <!-- Charge comparison feature -->
+    <string name="compare_charges_title">급속 충전 비교</string>
+    <string name="ranked_by">순위 기준</string>
+    <string name="compare_this_charge">이번 충전</string>
+    <string name="compare_empty">근처에 비교할 DC 충전 기록이 없습니다</string>
+    <!-- Chart title: charging power against state of charge -->
+    <string name="compare_power_vs_soc">배터리 잔량별 충전 출력</string>
+    <!-- Drive comparison feature -->
+    <string name="compare_drives_title">주행 비교</string>
+    <string name="compare_this_drive">이번 주행</string>
+    <!-- %1$d = number of drives -->
+    <string name="compare_drives_scope">주행 %1$d회 · 같은 경로</string>
+    <string name="compare_drives_empty">이 경로에 비교할 주행 기록이 없습니다</string>
+    <string name="compare_speed_vs_distance">거리별 속도</string>
+    <string name="compare_consumption_vs_distance">거리별 전비</string>
+    <!-- Comparison stats: verdict banner and per-row deltas -->
+    <string name="compare_eff_better">평균보다 전비 %1$d%% 좋음</string>
+    <string name="compare_eff_worse">평균보다 전비 %1$d%% 나쁨</string>
+    <string name="compare_speed_better">평균보다 %1$d%% 빠름</string>
+    <string name="compare_speed_worse">평균보다 %1$d%% 느림</string>
+    <string name="compare_dur_better">평균보다 %1$d%% 덜 걸림</string>
+    <string name="compare_dur_worse">평균보다 %1$d%% 더 걸림</string>
+    <string name="compare_peak_better">평균보다 최대치 %1$d%% 높음</string>
+    <string name="compare_peak_worse">평균보다 최대치 %1$d%% 낮음</string>
+    <string name="compare_cost_better">평균보다 %1$d%% 저렴함</string>
+    <string name="compare_cost_worse">평균보다 %1$d%% 비쌈</string>
+    <string name="compare_rank_of">%2$d개 중 %1$d위</string>
+    <string name="compare_on_par_average">평균과 비슷함</string>
+    <string name="compare_pct_off_best">최고 기록과 %1$d%% 차이</string>
+    <string name="compare_personal_best">역대 최고 기록</string>
+    <!-- Leaderboard: the averaged reference row -->
+    <string name="compare_average">평균</string>
+    <!-- Leaderboard: tappable row to reveal the hidden drives. %d = how many are hidden -->
+    <plurals name="compare_more">
+        <item quantity="other">+%d개 더</item>
+    </plurals>
+    <!-- %d = number of comparable drives on this route -->
+    <plurals name="compare_drives_nearby">
+        <item quantity="other">비교 가능한 주행 %d회</item>
+    </plurals>
+    <!-- %1$d = number of charges, %2$d = radius in km -->
+    <string name="compare_scope">충전 %1$d회 · 반경 %2$d km 이내</string>
+    <!-- %d = number of comparable charges near this one -->
+    <plurals name="compare_sessions_nearby">
+        <item quantity="other">근처 비교 가능한 충전 %d회</item>
+    </plurals>
+
+    <!-- Charges location filter chip when several locations are selected. %d = count -->
+    <plurals name="charges_locations_selected">
+        <item quantity="other">위치 %d곳</item>
+    </plurals>
+    <!-- Settings: server connection validation / save errors -->
+    <string name="settings_error_server_url_required">서버 URL을 입력하세요</string>
+    <string name="settings_error_url_scheme">URL은 http:// 또는 https://로 시작해야 합니다</string>
+    <string name="settings_error_primary_not_tested">기본 URL을 아직 테스트하지 않았습니다</string>
+    <string name="settings_error_secondary_url_scheme">보조 URL은 http:// 또는 https://로 시작해야 합니다</string>
+    <string name="settings_error_save_failed">설정을 저장하지 못했습니다</string>
+    <!-- Snackbar after the debug "force full resync" action succeeds -->
+    <string name="settings_resync_started">처음부터 다시 동기화를 시작했습니다. 휴대폰에 저장된 데이터를 모두 지웠습니다. 진행 상황은 상세 통계 화면에서 확인하세요.</string>
+    <!-- %1$s = error detail from the server -->
+    <string name="settings_error_resync_failed">동기화를 시작하지 못했습니다: %1$s</string>
+    <!-- Generic load-failure snackbars -->
+    <string name="stats_error_load_failed">통계를 불러오지 못했습니다</string>
+    <string name="regions_error_load_failed">지역을 불러오지 못했습니다</string>
+    <string name="countries_error_load_failed">국가를 불러오지 못했습니다</string>
+    <!-- Where-was-I: shown when the requested timestamp can't be parsed -->
+    <string name="wherewasi_error_invalid_date">잘못된 날짜</string>
+    <!-- Center of the trip cost donut. %d = number of charging stops -->
+    <plurals name="trip_cost_stops">
+        <item quantity="other">충전 %d회</item>
+    </plurals>
+    <!-- Car image picker: model has a single render, nothing to choose -->
+    <string name="car_picker_no_variants">이 모델에는 선택할 세부 사양이 없습니다.</string>
+    <!-- Trip detail: the requested trip no longer exists -->
+    <string name="trip_not_found">여정을 찾을 수 없습니다</string>
+    <!-- Label under the total in the trip energy flow diagram (kWh is not translated) -->
+    <string name="trip_kwh_charged">kWh 충전</string>
+    <!-- Average power label in the trip energy flow. %1$s = pre-formatted number, kW not translated -->
+    <string name="power_kw_avg">평균 %1$s kW</string>
+    <!-- Merge sheet: how many drives+charges a trip contains. %d = count -->
+    <plurals name="trip_legs">
+        <item quantity="other">구간 %d개</item>
+    </plurals>
+    <!-- Placeholder when a stat has no value -->
+    <string name="value_not_available">없음</string>
+
+    <!-- Backup screen: saving a copy of everything that lives only on this phone -->
+    <string name="backup_intro">저장한 여정, 감시 모드 이벤트, 설정은 이 휴대폰에만 있습니다. 포함할 항목을 선택한 뒤 \'저장 및 공유\'를 눌러 백업 파일을 원하는 곳에 보관하세요.</string>
+    <string name="backup_export_header">사본 저장</string>
+    <!-- Reassurance that the two sections nobody can choose are in every file -->
+    <string name="backup_export_always">여정과 설정은 항상 포함됩니다.</string>
+    <!-- Shown under the export options: credentials are deliberately left out of the file -->
+    <string name="backup_export_no_secrets">API 토큰과 비밀번호는 절대 포함되지 않습니다.</string>
+    <string name="backup_export_button">저장 및 공유</string>
+    <string name="backup_export_preparing">준비 중…</string>
+
+    <!-- Backup: names of the things a file can hold, reused by the export and restore screens -->
+    <string name="backup_section_trips">저장한 여정</string>
+    <string name="backup_section_settings">설정</string>
+    <string name="backup_section_sentry">감시 모드 이벤트</string>
+    <string name="backup_section_sentry_hint">MateDroid에만 저장된 기록</string>
+    <string name="backup_section_places">장소 이름</string>
+    <string name="backup_section_places_hint">다시 불러오는 데 오래 걸림</string>
+    <string name="backup_section_trip_maps">여정 경로</string>
+    <string name="backup_section_trip_maps_hint">선택 시 용량 늘어남 · 빼도 다시 받을 수 있음</string>
+    <string name="backup_section_stats">주행·충전 기록</string>
+    <string name="backup_section_stats_hint">선택 시 용량 늘어남 · 대신 복원이 빨라짐</string>
+
+    <!-- Backup screen: putting a file back -->
+    <string name="backup_import_header">사본 복원</string>
+    <string name="backup_import_hint">복원하기 전에 파일 내용을 먼저 확인할 수 있습니다.</string>
+    <string name="backup_import_button">파일 선택</string>
+    <string name="backup_import_reading">읽는 중…</string>
+
+    <!-- Backup: the contents of a chosen file, shown before anything is restored -->
+    <string name="backup_preview_title">파일 내용</string>
+    <!-- %1$s is a date, e.g. 19 September 2026 -->
+    <string name="backup_preview_saved_on">%1$s에 저장됨</string>
+    <!-- %1$s is a date, %2$s an app version such as 1.11.3 -->
+    <string name="backup_preview_saved_on_version">%1$s에 저장됨(MateDroid %2$s)</string>
+    <string name="backup_preview_stats_unusable">이 백업 파일은 다른 MateDroid 버전에서 저장되어, 주행·충전 기록을 서버에서 다시 받아옵니다.</string>
+    <string name="backup_preview_mode">이 휴대폰에 이미 있는 데이터는?</string>
+    <string name="backup_preview_mode_merge">유지하고 없는 것만 추가</string>
+    <string name="backup_preview_mode_replace">파일 내용으로 교체</string>
+    <string name="backup_preview_restore">복원</string>
+    <string name="backup_preview_restoring">복원 중…</string>
+
+    <!-- Backup: summary of what a restore actually did -->
+    <string name="backup_result_title">복원 완료</string>
+    <!-- Row label: entries in the file that this phone already had -->
+    <string name="backup_result_already_here">이미 있음</string>
+    <!-- Row label: restored trips with at least one drive missing from this phone -->
+    <string name="backup_result_trips_incomplete">일부 주행이 빠진 여정</string>
+    <!-- Row label: trips whose drives could not be found at all -->
+    <string name="backup_result_trips_unmatched">주행을 찾지 못한 여정</string>
+    <!-- Row value next to Settings when they were put back -->
+    <string name="backup_result_restored">복원됨</string>
+    <string name="backup_result_nothing">새로 복원할 항목이 없습니다.</string>
+    <string name="backup_result_note_unmatched">아직 TeslaMate에서 동기화되지 않은 주행입니다. 동기화가 끝나면 표시될 수 있습니다.</string>
+    <string name="backup_result_note_token">연결 설정에서 API 토큰을 다시 입력하세요. 백업에는 토큰이 저장되지 않습니다.</string>
+
+    <!-- Backup: things that can go wrong -->
+    <string name="backup_error_export">백업을 만들지 못했습니다.</string>
+    <string name="backup_error_not_a_backup">MateDroid 백업 파일이 아닙니다.</string>
+    <string name="backup_error_too_new">더 최신 버전의 MateDroid에서 만든 백업입니다. 앱을 업데이트한 뒤 다시 시도하세요.</string>
+    <string name="backup_error_restore">복원 중 문제가 발생했습니다. 일부는 이미 복원되었을 수 있습니다.</string>
+
+    <!-- Backup: which cars go into a file, and which come back out of one -->
+    <string name="backup_cars_header">차량</string>
+    <string name="backup_cars_hint">선택한 차량만 포함됩니다.</string>
+    <!-- Fallback name for a car the app has never seen on the server; %1$d is its id -->
+    <string name="backup_car_unnamed">차량 %1$d</string>
+    <string name="backup_car_no_vin">VIN 기록 없음</string>
+
+    <!-- Restore entry point on the first-run setup screen -->
+    <string name="backup_restore_entry_title">백업 복원</string>
+    <string name="backup_restore_entry_hint">이전에 저장한 백업 파일로 여정, 감시 모드 이벤트, 설정을 복원합니다.</string>
+    <!-- Intro on the backup screen during first-run setup, where there is nothing to save yet -->
+    <string name="backup_onboarding_intro">이전에 저장한 백업 파일을 선택하세요. API 토큰만 빼고 모두 복원됩니다.</string>
+
+    <!-- Ongoing notification while data is syncing; %1$d of %2$d are counts -->
+    <string name="sync_notification_starting">시작 중…</string>
+    <string name="sync_notification_car">차량 %2$d대 중 %1$d번째</string>
+    <string name="sync_notification_summaries">주행·충전 목록 가져오는 중</string>
+    <string name="sync_notification_drives">주행: %2$d건 중 %1$d건</string>
+    <string name="sync_notification_charges">충전: %2$d건 중 %1$d건</string>
+
+    <!-- Trips list when restored trips cannot be drawn until their drives sync -->
+    <string name="trips_awaiting_title">주행 기록을 기다리는 중</string>
+    <string name="trips_awaiting_body">여정 목록은 준비됐지만, 여정에 포함된 주행 기록을 아직 받아오는 중입니다. 동기화가 진행되면서 나타납니다.</string>
+</resources>
