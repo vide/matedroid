@@ -1,12 +1,12 @@
 ---
 name: translate
-description: Add a new translatable string to all locale files (English, Italian, Spanish, Catalan, German, Chinese). Use when adding user-visible text to the app.
+description: Add a new translatable string to all locale files (English, Italian, Spanish, Catalan, German, Chinese, Korean). Use when adding user-visible text to the app.
 allowed-tools: Read, Edit
 ---
 
 # Translate Skill
 
-Add a new string resource to all 6 locale files.
+Add a new string resource to all 7 locale files.
 
 ## String Resource Files
 
@@ -18,6 +18,7 @@ Add a new string resource to all 6 locale files.
 | Catalan | `app/src/main/res/values-ca/strings.xml`      |
 | German  | `app/src/main/res/values-de/strings.xml`      |
 | Chinese | `app/src/main/res/values-zh/strings.xml`      |
+| Korean  | `app/src/main/res/values-ko/strings.xml`      |
 
 ## Process
 
@@ -26,9 +27,9 @@ Add a new string resource to all 6 locale files.
    - The English text
    - Context for translators (optional but recommended)
 
-2. Generate translations for Italian, Spanish, Catalan, German and Chinese (Simplified)
+2. Generate translations for Italian, Spanish, Catalan, German, Chinese (Simplified) and Korean
 
-3. Add to all 6 files with an XML comment for context:
+3. Add to all 7 files with an XML comment for context:
    ```xml
    <!-- Context: Shown as the title of the drive details screen -->
    <string name="drive_details_title">Drive Details</string>
@@ -43,6 +44,7 @@ Add a new string resource to all 6 locale files.
 - Keep translations natural - don't be overly literal
 - For Chinese: keep all unit symbols in Latin alphabet (kWh, kW, km/h, °C, bar) per Chinese national standard GB 3100-1993 and Tesla China convention. Do NOT use Chinese character equivalents (千瓦时, 公里, etc.)
 - For Chinese: plurals `one` and `other` should be identical (Chinese does not inflect for number)
+- For Korean: plurals only need `other` (Korean does not inflect for number); keep unit symbols in Latin alphabet (kWh, kW, km, min, s)
 
 ## String with Parameters
 

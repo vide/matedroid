@@ -38,13 +38,14 @@
 ## Localization
 
 * NEVER hardcode user-visible strings in Kotlin code. Always use `stringResource(R.string.xxx)`.
-* When adding new UI text, add the string to all 6 locale files:
+* When adding new UI text, add the string to all 7 locale files:
   - `res/values/strings.xml` (English, default)
   - `res/values-it/strings.xml` (Italian)
   - `res/values-es/strings.xml` (Spanish)
   - `res/values-ca/strings.xml` (Catalan)
   - `res/values-de/strings.xml` (German)
   - `res/values-zh/strings.xml` (Chinese, Simplified)
+  - `res/values-ko/strings.xml` (Korean)
 * Use snake_case for string names (e.g., `settings_title`, `drive_history`).
 * Add XML comments above strings to provide context for translators.
 * Technical terms like AC, DC, kW, kWh should NOT be translated.

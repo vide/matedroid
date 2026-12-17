@@ -106,7 +106,7 @@ Its map is stitched from OpenStreetMap raster tiles by `StaticMapRenderer`, fram
 #### Adding a new settings section
 
 1. Add a constant to the `SettingsSection` enum with its id, title/summary string resources and icon.
-2. Add the string resources to all six locale files (see [Adding a New String](#adding-a-new-string)).
+2. Add the string resources to all seven locale files (see [Adding a New String](#adding-a-new-string)).
 3. Create the composable in `ui/screens/settings/sections/`, wrapping the content in `SettingsSectionScaffold`.
 4. Add the branch to the `when` in `NavGraph.kt`'s `composable<Screen.SettingsSection>`.
 
@@ -210,6 +210,7 @@ The app supports multiple languages using Android's standard resource-based loca
 - **Catalan** - `res/values-ca/strings.xml`
 - **German** - `res/values-de/strings.xml`
 - **Chinese (Simplified)** - `res/values-zh/strings.xml`
+- **Korean** - `res/values-ko/strings.xml`
 
 #### Terminology: "drives" vs "trips"
 
@@ -223,10 +224,10 @@ In English they're naturally distinct. In Romance languages "trip" maps to the o
 so "drive" needs a *different* word — otherwise both render identically (e.g. both as "Viajes")
 and the navigation/stats become ambiguous. Established mapping:
 
-| Concept | en | it | es | ca | de | zh |
-|---------|-----|-----|-----|-----|-----|-----|
-| drive | drive | tragitto | trayecto | trajecte | Fahrt | 行程 |
-| trip | trip | viaggio | viaje | viatge | Trip | 旅程 |
+| Concept | en | it | es | ca | de | zh | ko |
+|---------|-----|-----|-----|-----|-----|-----|-----|
+| drive | drive | tragitto | trayecto | trajecte | Fahrt | 行程 | 주행 |
+| trip | trip | viaggio | viaje | viatge | Trip | 旅程 | 여정 |
 
 When adding a new `drive_*`/`*_drive*` string, translate "drive" with the drive-column term, and
 reserve the trip-column term for `trip_*`/`trips_*` strings — never let the two collapse to the
@@ -559,7 +560,7 @@ reply reaches one person once.
 **The button label therefore appears in three places, and they have to agree**, or the
 instruction sends someone hunting for a button that isn't there:
 
-1. `settings_demo_action` in `res/values*/strings.xml` — the button itself, 6 locales
+1. `settings_demo_action` in `res/values*/strings.xml` — the button itself, 7 locales
 2. `fastlane/metadata/android/*/full_description.txt` — quoted in the listing, 6 locales
 3. The reply text above, for a rejection or a support case
 
