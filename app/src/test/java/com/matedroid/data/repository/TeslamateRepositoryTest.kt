@@ -160,6 +160,15 @@ class TeslamateRepositoryTest {
     }
 
     @Test
+    fun `a malformed server url is an error, not a crash`() = runTest {
+        coEvery { apiFactory.create(any(), any(), any()) } throws IllegalArgumentException("Invalid URL port: \"80x\"")
+
+        val result = repository.getCharges(1)
+
+        assertTrue(result is ApiResult.Error)
+    }
+
+    @Test
     fun `a 200 without data is reported as noData`() = runTest {
         // TeslamateApi's answer for a drive with no positions: HTTP 200 {"error":"No rows were returned!"}
         coEvery { api.getDriveDetail(1, 5) } returns Response.success(DriveDetailResponse())
