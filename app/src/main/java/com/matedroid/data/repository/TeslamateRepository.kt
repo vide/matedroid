@@ -16,7 +16,9 @@ import com.matedroid.data.local.AppSettings
 import com.matedroid.data.local.KnownCar
 import com.matedroid.data.local.SettingsDataStore
 import com.matedroid.di.TeslamateApiFactory
+import com.matedroid.domain.LocalDayBoundaries
 import com.matedroid.domain.UnitSystem
+import com.matedroid.domain.UnreadableDaySearch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -25,6 +27,7 @@ import com.squareup.moshi.JsonEncodingException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -40,7 +43,10 @@ sealed class ApiResult<out T> {
         // The server answered successfully but had nothing for this resource (TeslamateApi
         // replies HTTP 200 {"error":"No rows were returned!"}, e.g. a drive without positions).
         // Retrying won't change that, unlike a network or HTTP error.
-        val noData: Boolean = false
+        val noData: Boolean = false,
+        // TeslamateAPI answered, but its database query for the whole list failed — typically
+        // one entry with a NULL it can't read. Retrying won't help; the entry must be fixed.
+        val isServerQueryFailure: Boolean = false
     ) : ApiResult<Nothing>()
 }
 
@@ -88,6 +94,9 @@ class TeslamateRepository @Inject constructor(
 ) {
     companion object {
         private const val TAG = "TeslamateRepository"
+
+        /** TeslamateAPI's detail error when the entry isn't there at all, rather than unreadable. */
+        private const val NO_ROWS_ERROR = "No rows were returned!"
 
         /**
          * How long a probe that got no definitive answer keeps [isCurrentChargeAvailable]
@@ -306,6 +315,14 @@ class TeslamateRepository @Inject constructor(
             ApiResult.Error("Failed to fetch $what: ${code()}", code())
         }
 
+    /**
+     * The HTTP 200 error body of a detail request, when it means the entry exists but can't be read.
+     * Also marked noData so the sync files it as empty instead of retrying it on every run.
+     */
+    private fun unreadableEntry(error: String?): ApiResult.Error? =
+        error?.takeIf { it != NO_ROWS_ERROR }
+            ?.let { ApiResult.Error(it, noData = true, isServerQueryFailure = true) }
+
     suspend fun getCars(): ApiResult<List<CarData>> =
         executeWithFallback { api -> api.getCars().toResult("cars") { it?.data?.cars ?: emptyList() } }
             .also { result ->
@@ -354,8 +371,20 @@ class TeslamateRepository @Inject constructor(
         show: Int = 50000
     ): ApiResult<List<ChargeData>> =
         executeWithFallback { api ->
-            api.getCharges(carId, startDate, endDate, page = page, show = show)
-                .toResult("charges") { it?.data?.charges ?: emptyList() }
+            val response = api.getCharges(carId, startDate, endDate, page = page, show = show)
+            // An HTTP 200 error body must not read as "no charges": the list screen would show
+            // an empty period and the sync would store nothing and count it a success (#385).
+            response.body()?.error?.let {
+                return@executeWithFallback ApiResult.Error(it, isServerQueryFailure = true)
+            }
+            response.toResult("charges") { it?.data?.charges ?: emptyList() }
+        }
+
+    /** The days holding charges TeslamateAPI can't read, within [from]..[to]; see [UnreadableDaySearch]. */
+    suspend fun findUnreadableChargeDays(carId: Int, from: LocalDate, to: LocalDate): UnreadableDaySearch.Result? =
+        UnreadableDaySearch.find(from, to) { start, end ->
+            getCharges(carId, LocalDayBoundaries.startOfDay(start), LocalDayBoundaries.endOfDay(end))
+                .isServerQueryFailure()
         }
 
     suspend fun getCurrentCharge(carId: Int): ApiResult<CurrentChargeOutcome> {
@@ -382,7 +411,10 @@ class TeslamateRepository @Inject constructor(
     }
 
     suspend fun getChargeDetail(carId: Int, chargeId: Int): ApiResult<ChargeDetail> =
-        executeWithFallback { api -> api.getChargeDetail(carId, chargeId).toResult("charge detail") { it?.data?.charge } }
+        executeWithFallback { api ->
+            val response = api.getChargeDetail(carId, chargeId)
+            unreadableEntry(response.body()?.error) ?: response.toResult("charge detail") { it?.data?.charge }
+        }
 
     suspend fun getDrives(
         carId: Int,
@@ -392,12 +424,32 @@ class TeslamateRepository @Inject constructor(
         show: Int = 50000
     ): ApiResult<List<DriveData>> =
         executeWithFallback { api ->
-            api.getDrives(carId, startDate, endDate, page = page, show = show)
-                .toResult("drives") { it?.data?.drives ?: emptyList() }
+            val response = api.getDrives(carId, startDate, endDate, page = page, show = show)
+            // Same HTTP 200 error body as getCharges — see there.
+            response.body()?.error?.let {
+                return@executeWithFallback ApiResult.Error(it, isServerQueryFailure = true)
+            }
+            response.toResult("drives") { it?.data?.drives ?: emptyList() }
         }
 
+    /** The days holding drives TeslamateAPI can't read, within [from]..[to]; see [UnreadableDaySearch]. */
+    suspend fun findUnreadableDriveDays(carId: Int, from: LocalDate, to: LocalDate): UnreadableDaySearch.Result? =
+        UnreadableDaySearch.find(from, to) { start, end ->
+            getDrives(carId, LocalDayBoundaries.startOfDay(start), LocalDayBoundaries.endOfDay(end))
+                .isServerQueryFailure()
+        }
+
+    /** true = the query failed on the server, false = it loaded, null = some other failure. */
+    private fun ApiResult<*>.isServerQueryFailure(): Boolean? = when (this) {
+        is ApiResult.Success -> false
+        is ApiResult.Error -> if (isServerQueryFailure) true else null
+    }
+
     suspend fun getDriveDetail(carId: Int, driveId: Int): ApiResult<DriveDetail> =
-        executeWithFallback { api -> api.getDriveDetail(carId, driveId).toResult("drive detail") { it?.data?.drive } }
+        executeWithFallback { api ->
+            val response = api.getDriveDetail(carId, driveId)
+            unreadableEntry(response.body()?.error) ?: response.toResult("drive detail") { it?.data?.drive }
+        }
 
     suspend fun getBatteryHealth(carId: Int): ApiResult<BatteryHealth> =
         executeWithFallback { api -> api.getBatteryHealth(carId).toResult("battery health") { it?.data?.batteryHealth } }
