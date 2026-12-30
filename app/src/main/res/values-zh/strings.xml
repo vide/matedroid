@@ -1278,6 +1278,8 @@
     <string name="current_charge_elapsed">已用时</string>
     <!-- Estimated completion time label -->
     <string name="current_charge_estimated_end">预计完成</string>
+    <!-- Heading of the tooltip shown when sliding along the live charge bar; a battery level and a time follow -->
+    <string name="current_charge_if_unplugged">若在此时拔枪</string>
     <!-- Shown when API version is too old -->
     <string name="current_charge_unsupported">实时充电监控需要 TeslaMate API 1.24 或更高版本</string>
     <!-- Shown when the car is not currently charging -->

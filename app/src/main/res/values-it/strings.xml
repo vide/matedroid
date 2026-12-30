@@ -1278,6 +1278,8 @@
     <string name="current_charge_elapsed">Trascorso</string>
     <!-- Etichetta tempo stimato di completamento -->
     <string name="current_charge_estimated_end">Fine stimata</string>
+    <!-- Titolo del tooltip mostrato scorrendo la barra della ricarica in corso; seguono livello e ora -->
+    <string name="current_charge_if_unplugged">Se scolleghi al</string>
     <!-- Mostrato quando la versione API è troppo vecchia -->
     <string name="current_charge_unsupported">Il monitoraggio della ricarica in corso richiede TeslaMate API 1.24 o superiore</string>
     <!-- Mostrato quando l\'auto non è in carica -->
