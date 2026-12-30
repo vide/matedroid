@@ -47,9 +47,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.delay
@@ -59,9 +61,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.matedroid.R
@@ -69,9 +74,11 @@ import com.matedroid.data.api.models.ChargeDetail
 import com.matedroid.data.api.models.ChargePoint
 import androidx.compose.ui.platform.LocalContext
 import com.matedroid.ui.components.ChargeTypeBadge
+import com.matedroid.ui.components.ChartTooltip
 import com.matedroid.ui.components.FullscreenDualAxisLineChart
 import com.matedroid.ui.components.FullscreenLineChart
 import com.matedroid.ui.components.MateDroidLoadingPlaceholder
+import com.matedroid.ui.components.chartScrubber
 import com.matedroid.util.formatDuration
 import com.matedroid.util.formatTime
 import com.matedroid.util.parseIsoDateTime
@@ -267,17 +274,28 @@ private fun CurrentChargeContent(
     val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
     val scrollState = rememberScrollState()
     var sharedXFraction by remember { mutableStateOf<Float?>(null) }
+    var unplugPreviewLevel by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(scrollState) {
         snapshotFlow { scrollState.isScrollInProgress }
-            .collect { isScrolling -> if (isScrolling) sharedXFraction = null }
+            .collect { isScrolling ->
+                if (isScrolling) {
+                    sharedXFraction = null
+                    unplugPreviewLevel = null
+                }
+            }
     }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .pointerInput(Unit) { detectTapGestures { sharedXFraction = null } }
+            .pointerInput(Unit) {
+                detectTapGestures {
+                    sharedXFraction = null
+                    unplugPreviewLevel = null
+                }
+            }
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -290,7 +308,9 @@ private fun CurrentChargeContent(
             accentColor = accentColor,
             timeToFullCharge = timeToFullCharge,
             chargeLimitSoc = chargeLimitSoc,
-            chronologicalPoints = chronologicalPoints
+            chronologicalPoints = chronologicalPoints,
+            unplugPreviewLevel = unplugPreviewLevel,
+            onUnplugPreviewLevelChange = { unplugPreviewLevel = it }
         )
 
         // DC unplug warning banner
@@ -421,7 +441,9 @@ private fun CurrentChargeHeaderCard(
     accentColor: Color,
     timeToFullCharge: Double?,
     chargeLimitSoc: Int?,
-    chronologicalPoints: List<ChargePoint>
+    chronologicalPoints: List<ChargePoint>,
+    unplugPreviewLevel: Int?,
+    onUnplugPreviewLevelChange: (Int) -> Unit
 ) {
     val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
     val unknownLabel = stringResource(R.string.unknown)
@@ -523,6 +545,9 @@ private fun CurrentChargeHeaderCard(
                 startLevel = startLevel,
                 targetLevel = targetLevel,
                 accentColor = accentColor,
+                timeToFullCharge = timeToFullCharge,
+                previewLevel = unplugPreviewLevel,
+                onPreviewLevelChange = onUnplugPreviewLevelChange,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -645,58 +670,156 @@ private fun CurrentChargeHeaderCard(
     }
 }
 
+/**
+ * State-of-charge bar. While the charge has an estimated end, tapping it or sliding a finger
+ * along it previews the level and the time the car would reach if it was unplugged there.
+ */
 @Composable
 private fun LiveSocProgressBar(
     currentLevel: Int,
     startLevel: Int,
     targetLevel: Int,
     accentColor: Color,
+    timeToFullCharge: Double?,
+    previewLevel: Int?,
+    onPreviewLevelChange: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val canPreview = timeToFullCharge != null && timeToFullCharge > 0 && targetLevel > currentLevel
+    // The charge moves on while the preview is open, so the level is re-clamped on every refresh
+    val shownLevel = previewLevel?.takeIf { canPreview }?.coerceIn(currentLevel, targetLevel)
+    // Read through a state so that a refresh in the middle of a slide doesn't restart the gesture
+    val selectAt by rememberUpdatedState { fraction: Float ->
+        onPreviewLevelChange(barFractionToUnplugLevel(fraction, currentLevel, targetLevel))
+    }
+    var barWidth by remember { mutableIntStateOf(0) }
+
     val currentFraction = currentLevel / 100f
     val startFraction = startLevel / 100f
     val targetFraction = targetLevel / 100f
     val trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.1f)
     val startMarkerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.4f)
+    val previewMarkerColor = MaterialTheme.colorScheme.onPrimaryContainer
 
-    Canvas(
+    // The scrubber sits outside the clip: Compose then widens the 10.dp bar to the minimum
+    // touch target without taking any extra room in the card.
+    Box(
         modifier = modifier
             .height(10.dp)
-            .clip(RoundedCornerShape(5.dp))
+            .onSizeChanged { barWidth = it.width }
+            .chartScrubber(
+                canPreview,
+                enabled = canPreview,
+                onTap = { fraction, _ -> selectAt(fraction) },
+                onScrub = { fraction, _ -> selectAt(fraction) }
+            )
     ) {
-        val width = size.width
-        val height = size.height
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(5.dp))
+        ) {
+            val width = size.width
+            val height = size.height
 
-        // Background track
-        drawRect(color = trackColor, size = size)
+            // Background track
+            drawRect(color = trackColor, size = size)
 
-        // Dimmed accent for target area (from current to target)
-        if (targetFraction > currentFraction) {
-            drawRect(
-                color = accentColor.copy(alpha = 0.3f),
-                topLeft = androidx.compose.ui.geometry.Offset(width * currentFraction, 0f),
-                size = androidx.compose.ui.geometry.Size(
-                    width * (targetFraction - currentFraction), height
+            // Dimmed accent for target area (from current to target)
+            if (targetFraction > currentFraction) {
+                drawRect(
+                    color = accentColor.copy(alpha = 0.3f),
+                    topLeft = androidx.compose.ui.geometry.Offset(width * currentFraction, 0f),
+                    size = androidx.compose.ui.geometry.Size(
+                        width * (targetFraction - currentFraction), height
+                    )
                 )
+            }
+
+            // Solid accent for current charge level
+            drawRect(
+                color = accentColor,
+                size = androidx.compose.ui.geometry.Size(width * currentFraction, height)
             )
+
+            // Stretch that would be charged by the previewed unplug time
+            if (shownLevel != null) {
+                drawRect(
+                    color = accentColor.copy(alpha = 0.5f),
+                    topLeft = androidx.compose.ui.geometry.Offset(width * currentFraction, 0f),
+                    size = androidx.compose.ui.geometry.Size(
+                        width * (shownLevel / 100f - currentFraction), height
+                    )
+                )
+            }
+
+            // Start level marker (thin vertical line)
+            if (startFraction > 0f) {
+                val markerX = width * startFraction
+                drawLine(
+                    color = startMarkerColor,
+                    start = androidx.compose.ui.geometry.Offset(markerX, 0f),
+                    end = androidx.compose.ui.geometry.Offset(markerX, height),
+                    strokeWidth = 2f
+                )
+            }
+
+            // Preview marker, kept fully inside the bar at 100%
+            if (shownLevel != null) {
+                val markerWidth = 3.dp.toPx()
+                drawRect(
+                    color = previewMarkerColor,
+                    topLeft = androidx.compose.ui.geometry.Offset(
+                        (width * shownLevel / 100f - markerWidth / 2).coerceIn(0f, width - markerWidth), 0f
+                    ),
+                    size = androidx.compose.ui.geometry.Size(markerWidth, height)
+                )
+            }
         }
 
-        // Solid accent for current charge level
-        drawRect(
-            color = accentColor,
-            size = androidx.compose.ui.geometry.Size(width * currentFraction, height)
+        if (shownLevel != null && timeToFullCharge != null) {
+            UnplugPreviewTooltip(
+                level = shownLevel,
+                hoursUntilLevel = hoursUntilLevel(shownLevel, currentLevel, targetLevel, timeToFullCharge),
+                anchorX = { barWidth * shownLevel / 100f },
+                containerWidthPx = { barWidth.toFloat() }
+            )
+        }
+    }
+}
+
+/** Tooltip floating above the SoC bar with the level and time of the previewed unplug. */
+@Composable
+private fun UnplugPreviewTooltip(
+    level: Int,
+    hoursUntilLevel: Double,
+    anchorX: () -> Float,
+    containerWidthPx: () -> Float
+) {
+    val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    val textColor = MaterialTheme.colorScheme.inverseOnSurface
+
+    ChartTooltip(
+        anchorX = anchorX,
+        containerWidthPx = containerWidthPx,
+        // Takes no height and draws above the bar, where the finger doesn't cover it
+        modifier = Modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(Constraints(maxWidth = constraints.maxWidth))
+            layout(placeable.width, 0) { placeable.place(0, -placeable.height - 12.dp.roundToPx()) }
+        }
+    ) {
+        Text(
+            text = stringResource(R.string.current_charge_if_unplugged),
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor.copy(alpha = 0.7f)
         )
-
-        // Start level marker (thin vertical line)
-        if (startFraction > 0f) {
-            val markerX = width * startFraction
-            drawLine(
-                color = startMarkerColor,
-                start = androidx.compose.ui.geometry.Offset(markerX, 0f),
-                end = androidx.compose.ui.geometry.Offset(markerX, height),
-                strokeWidth = 2f
-            )
-        }
+        Text(
+            text = "$level% \u00B7 " +
+                formatEstimatedEnd(hoursUntilLevel, LocalContext.current.resources, is24Hour),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = textColor
+        )
     }
 }
 

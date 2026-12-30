@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **See what you'd get by unplugging early** — on the Current Charge screen, slide a finger along the battery bar to see the level the car would reach and at what time, anywhere between now and the charge limit. It spreads the car's own time estimate evenly over the remaining charge, so on DC, where charging slows down as the battery fills, the levels in between may arrive sooner than shown.
+
 ### Fixed
 - **Charge details stopped syncing when a drive had no data** — a drive Teslamate keeps without any recorded positions failed to sync every time, and since charges only synced after every drive had, no charge detail came in after that. Charges added since then were shown as AC in trips, and road trips through DC chargers weren't detected. Such drives are now recorded as empty and the charge sync runs regardless, so the backlog catches up on the next sync. Until a charge is synced, the trip screens now guess AC or DC from its average power, the way the charges list already does.
 

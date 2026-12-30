@@ -1365,6 +1365,8 @@
     <string name="current_charge_elapsed">Vergangen</string>
     <!-- Estimated completion time label -->
     <string name="current_charge_estimated_end">Voraussichtliches Ende</string>
+    <!-- Heading of the tooltip shown when sliding along the live charge bar; a battery level and a time follow -->
+    <string name="current_charge_if_unplugged">Beim Abstecken bei</string>
     <!-- Shown when API version is too old -->
     <string name="current_charge_unsupported">Die aktuelle Ladekontrolle erfordert TeslaMate API 1.24 oder neuer</string>
     <!-- Shown when the car is not currently charging -->

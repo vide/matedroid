@@ -1278,6 +1278,8 @@
     <string name="current_charge_elapsed">Transcorregut</string>
     <!-- Etiqueta de temps estimat de finalització -->
     <string name="current_charge_estimated_end">Fi estimada</string>
+    <!-- Títol del tooltip en lliscar per la barra de la càrrega en curs; el segueixen el nivell i l\'hora -->
+    <string name="current_charge_if_unplugged">Si desconnectes al</string>
     <!-- Mostrat quan la versió de l\'API és massa antiga -->
     <string name="current_charge_unsupported">La monitorització de càrrega en curs requereix TeslaMate API 1.24 o superior</string>
     <!-- Mostrat quan el cotxe no està carregant actualment -->
