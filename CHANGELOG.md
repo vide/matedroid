@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **All your drives on one map** — the Drives screen now draws the route of every drive in the list on a single map, following the date and distance filters, with the roads you take most often standing out. It opens fullscreen too. Routes are downloaded the first time and kept on the phone; long periods show the 200 most recent drives.
+
 ### Fixed
 - **Charge details stopped syncing when a drive had no data** — a drive Teslamate keeps without any recorded positions failed to sync every time, and since charges only synced after every drive had, no charge detail came in after that. Charges added since then were shown as AC in trips, and road trips through DC chargers weren't detected. Such drives are now recorded as empty and the charge sync runs regardless, so the backlog catches up on the next sync. Until a charge is synced, the trip screens now guess AC or DC from its average power, the way the charges list already does.
 

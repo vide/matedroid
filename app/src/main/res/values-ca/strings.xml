@@ -406,6 +406,12 @@
     <!-- Section title for drive history list -->
     <string name="drive_history">Historial de trajectes</string>
 
+    <!-- Label over the map of all drives when only some are drawn. %1$d is how many are on the map, %2$d the total -->
+    <string name="drives_map_partial">%1$d de %2$d trajectes</string>
+
+    <!-- Shown instead of the map of all drives when none of them has a recorded or downloadable route -->
+    <string name="drives_map_empty">No hi ha cap ruta GPS disponible per a aquests trajectes</string>
+
     <!-- Empty state when no drives match filters -->
     <string name="no_drives_found">No s\'han trobat trajectes per al període seleccionat</string>
 

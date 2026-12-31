@@ -98,6 +98,7 @@ fun DrivesScreen(
     viewModel: DrivesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val mapState by viewModel.mapState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val isDarkTheme = isSystemInDarkTheme()
     val palette = CarColorPalettes.forExteriorColor(exteriorColor, isDarkTheme)
@@ -161,6 +162,7 @@ fun DrivesScreen(
                     chartData = uiState.chartData,
                     chartGranularity = uiState.chartGranularity,
                     summary = uiState.summary,
+                    mapState = mapState,
                     selectedDateFilter = uiState.dateFilter,
                     selectedDistanceFilter = uiState.distanceFilter,
                     customStartDate = uiState.customStartDate,
@@ -172,6 +174,7 @@ fun DrivesScreen(
                     onDateFilterSelected = { viewModel.setDateFilter(it) },
                     onCustomRangeSelected = { start, end -> viewModel.setCustomDateRange(start, end) },
                     onDistanceFilterSelected = { viewModel.setDistanceFilter(it) },
+                    onMapShown = { viewModel.onMapShown() },
                     onDriveClick = onNavigateToDriveDetail
                 )
             }
@@ -186,6 +189,7 @@ private fun DrivesContent(
     chartData: List<DriveChartData>,
     chartGranularity: ChartGranularity,
     summary: DrivesSummary,
+    mapState: DrivesMapUiState,
     selectedDateFilter: DateFilter,
     selectedDistanceFilter: DriveDistanceFilter,
     customStartDate: LocalDate?,
@@ -197,11 +201,14 @@ private fun DrivesContent(
     onDateFilterSelected: (DateFilter) -> Unit,
     onCustomRangeSelected: (LocalDate, LocalDate) -> Unit,
     onDistanceFilterSelected: (DriveDistanceFilter) -> Unit,
+    onMapShown: () -> Unit,
     onDriveClick: (driveId: Int) -> Unit
 ) {
     // Header items in this LazyColumn, in render order: date chips, distance chips,
-    // summary, charts (conditional), history header. Adjust if items are added.
-    val headerCount = 4 + (if (chartData.isNotEmpty()) 1 else 0)
+    // summary, map (conditional), charts (conditional), history header. Adjust if items are added.
+    val headerCount = 4 +
+        (if (drives.isNotEmpty()) 1 else 0) +
+        (if (chartData.isNotEmpty()) 1 else 0)
 
     Box(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
@@ -232,6 +239,12 @@ private fun DrivesContent(
 
         item {
             SummaryCard(summary = summary, units = units, palette = palette)
+        }
+
+        if (drives.isNotEmpty()) {
+            item(contentType = "map") {
+                DrivesMapCard(state = mapState, palette = palette, onShown = onMapShown)
+            }
         }
 
         // Drives charts (daily/weekly/monthly based on date range) - swipeable

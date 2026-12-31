@@ -1,7 +1,6 @@
 package com.matedroid.ui.screens.trips
 
 import android.graphics.Paint
-import android.view.MotionEvent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -26,7 +25,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.clickable
@@ -80,7 +78,6 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -98,7 +95,9 @@ import com.matedroid.domain.model.UnitFormatter
 import com.matedroid.ui.icons.CustomIcons
 import com.matedroid.ui.components.ChargeTypeBadge
 import com.matedroid.ui.components.CostDonutStop
+import com.matedroid.ui.components.MapCornerButton
 import com.matedroid.ui.components.MapGestureMode
+import com.matedroid.ui.components.MapOverlayChip
 import com.matedroid.ui.components.MateDroidLoadingPlaceholder
 import com.matedroid.ui.components.RouteMapView
 import com.matedroid.ui.components.TripCostDonut
@@ -1439,31 +1438,6 @@ private fun TripMapFullscreen(
     }
 }
 
-@Composable
-private fun BoxScope.MapCornerButton(
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .align(Alignment.TopEnd)
-            .padding(12.dp)
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
 // Docked vitals bar — the two figures you compare trips by (consumption, cost/100), sitting on
 // a scrim across the bottom of the hero map. Values are white so they stay legible over the map
 // regardless of the car's accent luminance; the context line carries distance + duration.
@@ -1592,28 +1566,6 @@ private fun MapVitalStat(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun MapOverlayChip(
-    text: String,
-    palette: CarColorPalette,
-    modifier: Modifier = Modifier
-) {
-    val textColor = if (palette.accent.luminance() > 0.5f) Color(0xFF1E2022) else Color.White
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(palette.accent.copy(alpha = 0.85f))
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = textColor
-        )
     }
 }
 

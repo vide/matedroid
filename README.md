@@ -61,7 +61,7 @@ Your car at a glance: live status, battery level, location on a map (swipe it fo
 
 #### Charges & Drives
 
-Both screens follow the same pattern: pick a time range, get a summary, swipe through interactive charts, and scroll the full history. Charges can be filtered by AC/DC and track cost. Drives can be filtered by distance category (commute, day trip, road trip) and show efficiency metrics. Tap any chart bar for its exact value.
+Both screens follow the same pattern: pick a time range, get a summary, swipe through interactive charts, and scroll the full history. Charges can be filtered by AC/DC and track cost. Drives can be filtered by distance category (commute, day trip, road trip), show efficiency metrics and are all drawn together on one map. Tap any chart bar for its exact value.
 
 #### Mileage
 
