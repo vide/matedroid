@@ -406,6 +406,12 @@
     <!-- Section title for drive history list -->
     <string name="drive_history">Historial de trayectos</string>
 
+    <!-- Label over the map of all drives when only some are drawn. %1$d is how many are on the map, %2$d the total -->
+    <string name="drives_map_partial">%1$d de %2$d trayectos</string>
+
+    <!-- Shown instead of the map of all drives when none of them has a recorded or downloadable route -->
+    <string name="drives_map_empty">No hay ninguna ruta GPS disponible para estos trayectos</string>
+
     <!-- Empty state when no drives match filters -->
     <string name="no_drives_found">No se encontraron trayectos para el período seleccionado</string>
 

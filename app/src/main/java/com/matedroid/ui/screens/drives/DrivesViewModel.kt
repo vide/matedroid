@@ -8,18 +8,25 @@ import com.matedroid.data.api.models.Units
 import com.matedroid.data.local.SettingsDataStore
 import com.matedroid.data.repository.ApiResult
 import com.matedroid.data.repository.TeslamateRepository
+import com.matedroid.domain.DriveRouteRepository
 import com.matedroid.domain.LocalDayBoundaries
 import com.matedroid.domain.isSignificant
 import com.matedroid.R
 import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import org.osmdroid.util.GeoPoint
 import java.time.LocalDate
 import java.util.Locale
 import java.time.temporal.ChronoUnit
@@ -72,6 +79,17 @@ data class DrivesUiState(
     val scrollOffset: Int = 0
 )
 
+/** State of the map with all the listed drives. Kept apart from [DrivesUiState]: it updates per route. */
+data class DrivesMapUiState(
+    val isLoading: Boolean = true,
+    val routes: List<List<GeoPoint>> = emptyList(),
+    /** Drives looked up so far, out of [requestedCount]. */
+    val processedCount: Int = 0,
+    val requestedCount: Int = 0,
+    /** Every listed drive, including those beyond the map's limit. */
+    val driveCount: Int = 0
+)
+
 data class DrivesSummary(
     val totalDrives: Int = 0,
     val totalDistanceKm: Double = 0.0,
@@ -86,11 +104,18 @@ class DrivesViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val repository: TeslamateRepository,
     private val settingsDataStore: SettingsDataStore,
+    private val driveRouteRepository: DriveRouteRepository,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(restoreInitialState(savedStateHandle))
     val uiState: StateFlow<DrivesUiState> = _uiState.asStateFlow()
+
+    private val _mapState = MutableStateFlow(DrivesMapUiState())
+    val mapState: StateFlow<DrivesMapUiState> = _mapState.asStateFlow()
+
+    private var routesJob: Job? = null
+    private var isMapShown: Boolean = false
 
     private var carId: Int? = null
     private var showShortDrivesCharges: Boolean = false
@@ -98,6 +123,10 @@ class DrivesViewModel @Inject constructor(
     private var isInitialized: Boolean = false
 
     companion object {
+        /** Each route not yet cached is a request, so "All time" cannot ask for thousands. */
+        internal const val MAX_MAP_DRIVES = 200
+        private const val MAX_PARALLEL_ROUTE_REQUESTS = 4
+
         private const val KEY_DATE_FILTER = "filter_date"
         private const val KEY_DISTANCE_FILTER = "filter_distance"
         private const val KEY_CUSTOM_START = "filter_custom_start"
@@ -187,6 +216,13 @@ class DrivesViewModel @Inject constructor(
         _uiState.update { it.copy(distanceFilter = filter) }
         savedStateHandle[KEY_DISTANCE_FILTER] = filter.name
         applyFiltersAndUpdateState()
+    }
+
+    /** The map is on screen: from now on its routes follow the listed drives. */
+    fun onMapShown() {
+        if (isMapShown) return
+        isMapShown = true
+        loadRoutes()
     }
 
     fun refresh() {
@@ -310,7 +346,50 @@ class DrivesViewModel @Inject constructor(
                 chartData = chartData
             )
         }
+        loadRoutes()
     }
+
+    /** Draws the cached routes straight away, then downloads the missing ones, newest first. */
+    private fun loadRoutes() {
+        val id = carId ?: return
+        if (!isMapShown) return
+        val listed = _uiState.value.drives
+        val drives = listed.take(MAX_MAP_DRIVES)
+
+        routesJob?.cancel()
+        routesJob = viewModelScope.launch {
+            val cached = driveRouteRepository.getCachedRoutes(id, drives)
+            val missing = drives.filter { it.driveId !in cached }
+            _mapState.value = DrivesMapUiState(
+                isLoading = missing.isNotEmpty(),
+                routes = drives.mapNotNull { cached[it.driveId]?.takeIf(::isDrawable) },
+                processedCount = cached.size,
+                requestedCount = drives.size,
+                driveCount = listed.size
+            )
+            if (missing.isEmpty()) return@launch
+
+            val permits = Semaphore(MAX_PARALLEL_ROUTE_REQUESTS)
+            val fetched = missing.map { drive ->
+                async {
+                    val route = permits.withPermit { driveRouteRepository.fetchRoute(id, drive) }
+                    _mapState.update { it.copy(processedCount = it.processedCount + 1) }
+                    drive.driveId to route
+                }
+            }.awaitAll().toMap()
+
+            _mapState.update { state ->
+                state.copy(
+                    isLoading = false,
+                    routes = drives.mapNotNull {
+                        (cached[it.driveId] ?: fetched[it.driveId])?.takeIf(::isDrawable)
+                    }
+                )
+            }
+        }
+    }
+
+    private fun isDrawable(route: List<GeoPoint>): Boolean = route.size >= 2
 
     private fun determineGranularity(startDate: LocalDate?, endDate: LocalDate?): ChartGranularity {
         if (startDate == null || endDate == null) return ChartGranularity.MONTHLY
