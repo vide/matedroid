@@ -1615,6 +1615,8 @@
     <string name="share_hide_ends_summary">Lässt die ersten und letzten 500 m jeder Fahrt weg, damit niemand erkennt, wo du wohnst.</string>
     <!-- Progress while routes download. %1$d = done, %2$d = total -->
     <string name="share_loading_routes">Strecken werden geladen: %1$d von %2$d</string>
+    <!-- Shown on a yearly summary when the car is unknown -->
+    <string name="share_car_missing">Das Bild deines Autos fehlt, weil der Server nicht geantwortet hat. Versuche es erneut, sobald er erreichbar ist.</string>
     <!-- Shown when a drive is too short to hide its ends -->
     <string name="share_route_hidden">Die Strecke ist zu kurz, um ihre Enden auszublenden, und wird daher nicht gezeichnet.</string>
     <!-- Shown when the drives to share cannot be found -->
@@ -1627,10 +1629,10 @@
     <string name="share_title_drive">Meine Fahrt</string>
     <!-- Title printed on the picture of a road trip when places are hidden -->
     <string name="share_title_trip">Meine Reise</string>
-    <!-- Title printed on the picture of a year. %1$s = year -->
-    <string name="share_title_year">Meine Strecken %1$s</string>
-    <!-- Title printed on the picture of every drive ever -->
-    <string name="share_title_all_time">Alle meine Strecken</string>
+    <!-- Title printed on the yearly summary, next to the car. %1$s = year, as in "My 2026" -->
+    <string name="share_title_year">Mein %1$s</string>
+    <!-- Title printed on the summary of all time, next to the car -->
+    <string name="share_title_all_time">Mein Tesla bis heute</string>
     <!-- Title printed on the picture of the drives listed with the current filters -->
     <string name="share_title_filtered">Meine Strecken</string>
     <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
@@ -1648,6 +1650,11 @@
     <string name="share_item_cost">Ladekosten</string>
     <!-- %1$s = distance unit, km or mi -->
     <string name="share_item_cost_per_100">Kosten pro 100 %1$s</string>
+    <!-- Captions above the bars of the chart -->
+    <string name="share_chart_by_month">Strecke pro Monat</string>
+    <string name="share_chart_by_year">Strecke pro Jahr</string>
+    <!-- Switch for that chart -->
+    <string name="share_item_chart">Streckendiagramm</string>
     <string name="share_item_dates">Datum</string>
     <string name="share_item_places">Orte</string>
     <string name="share_item_car">Auto</string>

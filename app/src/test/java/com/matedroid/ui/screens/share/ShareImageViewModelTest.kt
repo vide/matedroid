@@ -32,6 +32,8 @@ import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -69,15 +71,17 @@ class ShareImageViewModelTest {
         synced: List<DriveSummary>,
         driveIds: String = "",
         year: Int = -1,
-        options: ShareOptions = ShareOptions()
+        options: ShareOptions = ShareOptions(),
+        car: ApiResult<CarData> =
+            ApiResult.Success(CarData(carId = 1, carDetails = CarDetails(model = "3")))
     ): ShareImageViewModel {
         coEvery { driveDao.getAllForCar(1) } returns synced
         coEvery { chargeDao.getAllForCar(1) } returns emptyList()
         coEvery { aggregateDao.getDcChargeIdsWithFallback(1, any()) } returns emptyList()
         coEvery { aggregateDao.getDriveAggregatesForCar(1) } returns emptyList()
         coEvery { geocodeDao.getAll() } returns emptyList()
-        coEvery { api.getCar(1) } returns
-            ApiResult.Success(CarData(carId = 1, carDetails = CarDetails(model = "3")))
+        coEvery { api.getCar(1) } returns car
+        every { settings.carImageOverrides } returns flowOf(emptyMap())
         coEvery { api.getCarStatus(1) } returns ApiResult.Error("offline")
         every { settings.settings } returns flowOf(AppSettings())
         every { store.options } returns flowOf(options)
@@ -103,9 +107,7 @@ class ShareImageViewModelTest {
     }
 
     @Test
-    fun `a year takes only its drives and reports routes that failed`() {
-        coEvery { routes.getCachedRoutes(1, any()) } returns mapOf(1 to route)
-        coEvery { routes.fetchRoute(1, any()) } returns null
+    fun `a year is a summary with the car and needs no routes`() {
         val vm = viewModel(
             ShareKind.YEAR,
             listOf(shareDrive(1, "2026-01-29"), shareDrive(2, "2026-12-31"), shareDrive(3, "2025-12-31")),
@@ -113,11 +115,36 @@ class ShareImageViewModelTest {
         )
         waitFor { vm.uiState.value.canShare }
 
-        assertEquals(2, vm.uiState.value.routeCount)
+        val model = drawn.last()
+        assertEquals("My 2026", model.title)
+        assertEquals("704 km", model.car?.headline)
+        assertNotNull(model.car?.image)
+        assertFalse("704 km" in model.figures.map { it.value })
+        assertEquals(12, model.chart?.bars?.size)
+        assertEquals(352.0, model.chart!!.bars.last().value, 0.001)
+        assertFalse(vm.uiState.value.hasMap)
+        assertFalse(ShareItem.PLACES in vm.uiState.value.availableItems)
+        coVerify(exactly = 0) { routes.getCachedRoutes(any(), any()) }
+    }
+
+    @Test
+    fun `a summary says so when the car is unknown`() {
+        val vm = viewModel(ShareKind.ALL_TIME, listOf(shareDrive(1)), car = ApiResult.Error("offline"))
+        waitFor { vm.uiState.value.canShare }
+        assertTrue(vm.uiState.value.isCarMissing)
+        assertNull(drawn.last().car?.image)
+    }
+
+    @Test
+    fun `routes that failed are reported`() {
+        coEvery { routes.getCachedRoutes(1, any()) } returns mapOf(1 to route)
+        coEvery { routes.fetchRoute(1, any()) } returns null
+        val vm = viewModel(ShareKind.FILTERED, listOf(shareDrive(1), shareDrive(2)), driveIds = "1,2")
+        waitFor { vm.uiState.value.canShare }
+
         assertEquals(1, vm.uiState.value.failedRoutes)
         assertEquals("704 km", drawn.last().figures.first().value)
         assertEquals("Tesla Model 3", drawn.last().overline)
-        assertEquals("My 2026 routes", drawn.last().title)
     }
 
     @Test

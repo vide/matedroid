@@ -1517,6 +1517,8 @@
     <string name="share_hide_ends_summary">省略每次行程的前 500 米和后 500 米，避免他人得知您的住处。</string>
     <!-- Progress while routes download. %1$d = done, %2$d = total -->
     <string name="share_loading_routes">正在下载路线：%1$d/%2$d</string>
+    <!-- Shown on a yearly summary when the car is unknown -->
+    <string name="share_car_missing">服务器未响应，无法显示车辆图片。请在服务器可用后重试。</string>
     <!-- Shown when a drive is too short to hide its ends -->
     <string name="share_route_hidden">行程太短，无法隐藏起点和终点，因此不绘制路线。</string>
     <!-- Shown when the drives to share cannot be found -->
@@ -1529,10 +1531,10 @@
     <string name="share_title_drive">我的行程</string>
     <!-- Title printed on the picture of a road trip when places are hidden -->
     <string name="share_title_trip">我的旅程</string>
-    <!-- Title printed on the picture of a year. %1$s = year -->
-    <string name="share_title_year">我的 %1$s 年路线</string>
-    <!-- Title printed on the picture of every drive ever -->
-    <string name="share_title_all_time">我的全部路线</string>
+    <!-- Title printed on the yearly summary, next to the car. %1$s = year, as in "My 2026" -->
+    <string name="share_title_year">我的 %1$s 年</string>
+    <!-- Title printed on the summary of all time, next to the car -->
+    <string name="share_title_all_time">我的特斯拉历程</string>
     <!-- Title printed on the picture of the drives listed with the current filters -->
     <string name="share_title_filtered">我的路线</string>
     <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
@@ -1550,6 +1552,11 @@
     <string name="share_item_cost">充电费用</string>
     <!-- %1$s = distance unit, km or mi -->
     <string name="share_item_cost_per_100">每 100 %1$s 费用</string>
+    <!-- Captions above the bars of the chart -->
+    <string name="share_chart_by_month">每月里程</string>
+    <string name="share_chart_by_year">每年里程</string>
+    <!-- Switch for that chart -->
+    <string name="share_item_chart">里程图表</string>
     <string name="share_item_dates">日期</string>
     <string name="share_item_places">地点</string>
     <string name="share_item_car">车辆</string>

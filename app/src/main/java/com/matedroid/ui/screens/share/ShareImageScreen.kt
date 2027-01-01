@@ -204,7 +204,7 @@ private fun ShareImageContent(
                 }
             }
 
-            HideEndsRow(state.options.hideRouteEnds, palette, onHideEnds)
+            if (state.hasMap) HideEndsRow(state.options.hideRouteEnds, palette, onHideEnds)
         }
     }
 }
@@ -259,6 +259,9 @@ private fun Notices(state: ShareImageUiState, palette: CarColorPalette) {
             pluralStringResource(R.plurals.share_routes_failed, state.failedRoutes, state.failedRoutes),
             Modifier.padding(top = 12.dp)
         )
+    }
+    if (state.isCarMissing) {
+        NoticeText(stringResource(R.string.share_car_missing), Modifier.padding(top = 12.dp))
     }
     if (state.isRouteHidden) {
         NoticeText(stringResource(R.string.share_route_hidden), Modifier.padding(top = 12.dp))

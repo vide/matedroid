@@ -19,7 +19,15 @@ import javax.inject.Singleton
 
 /** What a share image is about. Kept by name: it travels in a navigation route. */
 @Keep
-enum class ShareKind { DRIVE, TRIP, YEAR, ALL_TIME, FILTERED }
+enum class ShareKind {
+    DRIVE, TRIP, YEAR, ALL_TIME, FILTERED;
+
+    /**
+     * A summary shows the car instead of a map. Most of a year happens around home, so its map
+     * is a tangle that points there, and it would take hundreds of downloads to draw.
+     */
+    val isSummary: Boolean get() = this == YEAR || this == ALL_TIME
+}
 
 enum class ShareFormat(val widthPx: Int, val heightPx: Int, val ratio: String) {
     PORTRAIT(1080, 1350, "4:5"),
@@ -41,13 +49,14 @@ enum class ShareItem(@get:StringRes val labelRes: Int, val onByDefault: Boolean 
     TOP_SPEED(R.string.share_item_top_speed, onByDefault = false),
     COST(R.string.share_item_cost, onByDefault = false),
     COST_PER_100(R.string.share_item_cost_per_100, onByDefault = false),
+    CHART(R.string.share_item_chart),
     DATES(R.string.share_item_dates),
     PLACES(R.string.share_item_places),
     CAR(R.string.share_item_car),
     APP_NAME(R.string.share_item_app_name);
 
-    /** Shown as a figure, as opposed to being part of the title or the map. */
-    val isFigure: Boolean get() = this < DATES
+    /** Shown as a figure, as opposed to being the chart or part of the title or the map. */
+    val isFigure: Boolean get() = this < CHART
 }
 
 data class ShareOptions(

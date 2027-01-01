@@ -2,6 +2,7 @@ package com.matedroid.ui.screens.share
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import com.matedroid.data.map.CountryBorders
@@ -50,7 +51,7 @@ class ShareImageRendererTest {
     ) = ShareImageModel(
         format = format,
         overline = "Tesla Model 3",
-        title = "Mis rutas de 2026",
+        title = "Mis rutas",
         subtitle = "29 ene – 31 dic 2026",
         figures = listOf(
             "24.959 km" to "Distancia", "612" to "Trayectos", "2sem 3d" to "Tiempo al volante",
@@ -65,7 +66,7 @@ class ShareImageRendererTest {
         locale = Locale.forLanguageTag("es")
     )
 
-    private val year = listOf(
+    private val longRoutes = listOf(
         listOf(valencia, madrid), listOf(madrid, seville), listOf(valencia, barcelona),
         listOf(barcelona, lyon), listOf(lyon, milan)
     )
@@ -83,10 +84,36 @@ class ShareImageRendererTest {
     fun `an overview is drawn offline in every format`() = runBlocking {
         for (format in ShareFormat.entries) {
             for (figures in listOf(0, 5, 10)) {
-                val bitmap = renderer.render(model(format, year, cities, figures))
+                val bitmap = renderer.render(model(format, longRoutes, cities, figures))
                 assertEquals(format.widthPx, bitmap.width)
                 assertEquals(format.heightPx, bitmap.height)
-                save("year-${format.name.lowercase()}-$figures", bitmap)
+                save("overview-${format.name.lowercase()}-$figures", bitmap)
+            }
+        }
+        coVerify(exactly = 0) { tiles.fetchTiles(any()) }
+    }
+
+    @Test
+    fun `a summary shows the car in every format`() = runBlocking {
+        fun carImage(name: String) =
+            context.assets.open("car_images/$name").use { BitmapFactory.decodeStream(it) }
+        val dark = carImage("m3_PMNG_W38B.png")
+        val red = carImage("my_PPMR_WY19B.png")
+        val km = listOf(1400, 1250, 1900, 2100, 2000, 2900, 3200, 3459, 2250, 0, 1400, 2400)
+        val months = km.mapIndexed { i, v -> ShareImageModel.Bar("EFMAMJJASOND"[i].toString(), v.toDouble()) }
+        val years = (2022..2026).map { ShareImageModel.Bar("$it", (it - 2020) * 4000.0) }
+        for (format in ShareFormat.entries) {
+            for ((figures, image, bars) in listOf(
+                Triple(5, dark, months), Triple(9, red, years), Triple(0, dark, null), Triple(0, null, months)
+            )) {
+                val base = model(format, emptyList(), emptyList(), figures)
+                val summary = base.copy(
+                    title = "Mi 2026",
+                    car = ShareImageModel.Car(image, "24.959 km"),
+                    chart = bars?.let { ShareImageModel.Chart("Distancia por mes", it) }
+                )
+                val name = "summary-${format.name.lowercase()}-$figures${if (image == null) "-no-car" else ""}"
+                save(name, renderer.render(summary))
             }
         }
         coVerify(exactly = 0) { tiles.fetchTiles(any()) }

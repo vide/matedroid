@@ -27,7 +27,9 @@ data class ShareContent(
     val dcCharges: Int?,
     val countries: Int?,
     val firstDay: LocalDate?,
-    val lastDay: LocalDate?
+    val lastDay: LocalDate?,
+    /** Distance per month (1–12) of a year, or per year of all time. Empty for the rest. */
+    val distanceByPeriod: List<Pair<Int, Double>> = emptyList()
 ) {
     val costPer100: Double? get() = cost?.takeIf { distance > 0 }?.let { it / distance * 100 }
 
@@ -35,7 +37,9 @@ data class ShareContent(
     val availableItems: Set<ShareItem>
         get() = ShareItem.entries.filter { item ->
             when (item) {
-                ShareItem.DISTANCE, ShareItem.DURATION, ShareItem.PLACES, ShareItem.APP_NAME -> true
+                ShareItem.DISTANCE, ShareItem.DURATION, ShareItem.APP_NAME -> true
+                ShareItem.PLACES -> !kind.isSummary
+                ShareItem.CHART -> distanceByPeriod.size > 1
                 ShareItem.DRIVES -> kind != ShareKind.DRIVE
                 ShareItem.EFFICIENCY -> efficiency != null
                 ShareItem.ENERGY -> energyKwh != null
@@ -90,8 +94,23 @@ data class ShareContent(
                 dcCharges = charges?.count { it.chargeId in dcChargeIds }?.takeIf { it > 0 },
                 countries = countries?.takeIf { it > 0 && kind != ShareKind.DRIVE },
                 firstDay = parseIsoDate(sorted.firstOrNull()?.startDate),
-                lastDay = parseIsoDate(sorted.lastOrNull()?.startDate)
+                lastDay = parseIsoDate(sorted.lastOrNull()?.startDate),
+                distanceByPeriod = distanceByPeriod(kind, sorted)
             )
+        }
+
+        private fun distanceByPeriod(
+            kind: ShareKind, drives: List<DriveSummary>
+        ): List<Pair<Int, Double>> {
+            if (!kind.isSummary) return emptyList()
+            val totals = drives
+                .mapNotNull { drive -> parseIsoDate(drive.startDate)?.let { it to drive.distance } }
+                .groupBy({ (day, _) -> if (kind == ShareKind.YEAR) day.monthValue else day.year }, { it.second })
+                .mapValues { it.value.sum() }
+            if (totals.isEmpty()) return emptyList()
+            // Periods without a drive keep their place, or the gap would go unnoticed.
+            val periods = if (kind == ShareKind.YEAR) 1..12 else totals.keys.min()..totals.keys.max()
+            return periods.map { it to (totals[it] ?: 0.0) }
         }
     }
 }

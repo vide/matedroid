@@ -7,6 +7,8 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -42,14 +44,26 @@ data class ShareImageModel(
     /** False keeps street maps, and the names printed on them, out of the picture. */
     val showPlaces: Boolean,
     val appName: String?,
+    /** Set for a summary, which has the car and this headline where the others have the map. */
+    val car: Car? = null,
+    val chart: Chart? = null,
     val locale: Locale = Locale.getDefault()
 ) {
     data class Figure(val value: String, val label: String)
+
+    /** [image] is null when the server could not say which car it is. */
+    data class Car(val image: Bitmap?, val headline: String?)
+
+    data class Chart(val label: String, val bars: List<Bar>)
+
+    data class Bar(val label: String, val value: Double)
 }
 
 /**
  * Paints the share image: routes in amber over a dark map, with the figures on a panel beside
  * the map or below it.
+ *
+ * A year or all time has the car where the map would be, and a chart above the figures.
  *
  * Country outlines are all an overview needs, and they ship with the app. Up close they would be
  * an empty rectangle, so a view narrower than [STREET_MAP_MAX_KM] gets OpenStreetMap tiles
@@ -84,7 +98,7 @@ class ShareImageRenderer @Inject constructor(
             if (!hasTiles) drawCountries(canvas, view, width, height, borders.get())
             drawRoutes(canvas, view, model.routes)
         }
-        drawTitleShade(canvas)
+        if (model.car != null) drawCar(canvas, model.car, mapArea, model.format) else drawTitleShade(canvas)
         val titleArea = drawTitle(canvas, model, mapArea)
         if (view != null) {
             val taken = mutableListOf(titleArea)
@@ -307,6 +321,68 @@ class ShareImageRenderer @Inject constructor(
 
     // endregion
 
+    // region Car
+
+    private fun drawCar(
+        canvas: Canvas, car: ShareImageModel.Car, area: RectF, format: ShareFormat
+    ) {
+        val unit = unitOf(canvas.width, canvas.height)
+        val side = 40 * unit
+        val headlineRoom = if (car.headline != null) 120 * unit else 30 * unit
+        val below = RectF(side, 170 * unit, area.right - side, area.bottom - headlineRoom)
+        // A square full of figures leaves no height under the title, but plenty beside it.
+        val isBeside = below.height() < 200 * unit
+        val room = if (isBeside) {
+            RectF(area.width() * 0.42f, 40 * unit, area.right - side, area.bottom - side)
+        } else {
+            below
+        }
+
+        // A dark car on a dark background needs light behind it to have an outline.
+        val glow = Paint().apply {
+            shader = RadialGradient(
+                room.centerX(), room.centerY(), area.width() * 0.7f, GLOW, SEA, Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(0f, 0f, canvas.width.toFloat(), canvas.height.toFloat(), glow)
+
+        car.image?.let { image ->
+            val visible = visibleBounds(image)
+            val scale = min(room.width() / visible.width(), room.height() / visible.height())
+                .coerceAtMost(MAX_CAR_SCALE)
+            val halfWidth = visible.width() * scale / 2
+            val halfHeight = visible.height() * scale / 2
+            val target = RectF(
+                room.centerX() - halfWidth, room.centerY() - halfHeight,
+                room.centerX() + halfWidth, room.centerY() + halfHeight
+            )
+            canvas.drawBitmap(image, visible, target, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        }
+
+        car.headline?.let { headline ->
+            val paint = text((if (isBeside) 64 else 84) * unit, WHITE).fitted(headline, room.width())
+            val x = if (isBeside || format == ShareFormat.LANDSCAPE) side else area.centerX() - paint.measureText(headline) / 2
+            canvas.drawText(headline, x, area.bottom - 44 * unit, paint)
+        }
+    }
+
+    /** The renders leave a different empty margin around each model. */
+    private fun visibleBounds(image: Bitmap): Rect {
+        val pixels = IntArray(image.width * image.height)
+        image.getPixels(pixels, 0, image.width, 0, 0, image.width, image.height)
+        val bounds = Rect(image.width, image.height, 0, 0)
+        pixels.forEachIndexed { i, pixel ->
+            if (pixel ushr 24 > FAINT_SHADOW_ALPHA) {
+                val x = i % image.width
+                val y = i / image.width
+                bounds.set(min(bounds.left, x), min(bounds.top, y), max(bounds.right, x + 1), max(bounds.bottom, y + 1))
+            }
+        }
+        return if (bounds.isEmpty) Rect(0, 0, image.width, image.height) else bounds
+    }
+
+    // endregion
+
     // region Title, panel and credits
 
     /** Keeps the title readable over roads and borders. */
@@ -336,11 +412,13 @@ class ShareImageRenderer @Inject constructor(
         return RectF(0f, 0f, right + 12 * unit, baseline + 16 * unit)
     }
 
-    private class Panel(val rect: RectF, val columns: Int, val rowHeight: Float, val padding: Float)
+    private class Panel(
+        val rect: RectF, val columns: Int, val rowHeight: Float, val padding: Float, val chartHeight: Float
+    )
 
     private fun layOutPanel(model: ShareImageModel): Panel? {
         val count = model.figures.size
-        if (count == 0) return null
+        if (count == 0 && model.chart == null) return null
         val width = model.format.widthPx.toFloat()
         val height = model.format.heightPx.toFloat()
         val unit = unitOf(model.format.widthPx, model.format.heightPx)
@@ -349,22 +427,25 @@ class ShareImageRenderer @Inject constructor(
         val footer = if (model.appName != null) 24 * unit else 0f
 
         if (model.format == ShareFormat.LANDSCAPE) {
-            val columns = if (count > MAX_LANDSCAPE_ROWS) 2 else 1
-            val rows = ceil(count / columns.toFloat())
+            val chartHeight = if (model.chart != null) 210 * unit else 0f
+            val maxRows = if (model.chart != null) MAX_LANDSCAPE_ROWS - 3 else MAX_LANDSCAPE_ROWS
+            val columns = if (count > maxRows) 2 else 1
+            val rows = ceil(count / columns.toFloat()).coerceAtLeast(1f)
             val rect = RectF(width - 556 * unit, margin, width - margin, height - margin)
-            val room = rect.height() - 2 * padding - footer
-            return Panel(rect, columns, min(room / rows, 130 * unit), padding)
+            val room = rect.height() - 2 * padding - footer - chartHeight
+            return Panel(rect, columns, min(room / rows, 130 * unit), padding, chartHeight)
         }
         val columns = when {
-            count <= 3 -> count
+            count <= 3 -> max(count, 1)
             count == 4 || model.format == ShareFormat.STORY -> 2
             else -> 3
         }
         val rows = ceil(count / columns.toFloat())
         val rowHeight = 92 * unit
-        val panelHeight = rows * rowHeight + 2 * padding * 0.8f + footer
+        val chartHeight = if (model.chart != null) 150 * unit else 0f
+        val panelHeight = chartHeight + rows * rowHeight + 2 * padding * 0.8f + footer
         val rect = RectF(margin, height - margin - panelHeight, width - margin, height - margin)
-        return Panel(rect, columns, rowHeight, padding)
+        return Panel(rect, columns, rowHeight, padding, chartHeight)
     }
 
     private fun drawPanel(canvas: Canvas, panel: Panel, model: ShareImageModel) {
@@ -382,7 +463,15 @@ class ShareImageRenderer @Inject constructor(
         // One size for every value: the longest decides, so the columns read as a set.
         val value = text(size, WHITE)
         model.figures.maxByOrNull { value.measureText(it.value) }?.let { value.fitted(it.value, cell) }
-        val top = panel.rect.top + if (isLandscape) panel.padding else panel.padding * 0.8f
+        val chartTop = panel.rect.top + if (isLandscape) panel.padding else panel.padding * 0.8f
+        model.chart?.let { chart ->
+            val area = RectF(
+                panel.rect.left + panel.padding, chartTop,
+                panel.rect.right - panel.padding, chartTop + panel.chartHeight - 26 * unit
+            )
+            drawChart(canvas, chart, area)
+        }
+        val top = chartTop + panel.chartHeight
 
         model.figures.forEachIndexed { i, figure ->
             val x = panel.rect.left + panel.padding + (i % panel.columns) * (cell + gap)
@@ -390,6 +479,33 @@ class ShareImageRenderer @Inject constructor(
             canvas.drawText(figure.value, x, y, value)
             val label = text(20 * unit, MUTED).fitted(figure.label, cell)
             canvas.drawText(figure.label, x, y + 30 * unit, label)
+        }
+    }
+
+    private fun drawChart(canvas: Canvas, chart: ShareImageModel.Chart, area: RectF) {
+        val unit = unitOf(canvas.width, canvas.height)
+        val small = 16 * unit
+        canvas.drawText(chart.label, area.left, area.top + small, text(18 * unit, MUTED))
+
+        val step = area.width() / chart.bars.size
+        val barWidth = min(step * 0.72f, 56 * unit)
+        val base = area.bottom - small - 8 * unit
+        val tallest = base - (area.top + small + 16 * unit)
+        val peak = chart.bars.maxOf { it.value }.coerceAtLeast(1e-9)
+        val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = AMBER }
+        val label = text(small, MUTED)
+        chart.bars.maxByOrNull { label.measureText(it.label) }?.let { label.fitted(it.label, step * 0.95f) }
+        label.textAlign = Paint.Align.CENTER
+
+        chart.bars.forEachIndexed { i, (name, value) ->
+            val center = area.left + step * (i + 0.5f)
+            // An empty period keeps a sliver, so it reads as zero and not as missing.
+            val height = (tallest * (value / peak)).toFloat().coerceAtLeast(2 * unit)
+            val corner = min(3 * unit, height / 2)
+            canvas.drawRoundRect(
+                center - barWidth / 2, base - height, center + barWidth / 2, base, corner, corner, bar
+            )
+            canvas.drawText(name, center, area.bottom, label)
         }
     }
 
@@ -467,5 +583,10 @@ class ShareImageRenderer @Inject constructor(
         const val WHITE = 0xFFF7F8FA.toInt()
         const val MUTED = 0xFF98A2AE.toInt()
         const val FAINT = 0xFF5B6673.toInt()
+        const val GLOW = 0xFF3A4856.toInt()
+
+        /** The renders are 720 px wide; stretched further than this they look soft. */
+        const val MAX_CAR_SCALE = 1.7f
+        const val FAINT_SHADOW_ALPHA = 40
     }
 }

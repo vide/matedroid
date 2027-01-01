@@ -1500,6 +1500,8 @@
     <string name="share_hide_ends_summary">Omet els primers i els últims 500 m de cada trajecte, perquè ningú sàpiga on vius.</string>
     <!-- Progress while routes download. %1$d = done, %2$d = total -->
     <string name="share_loading_routes">Baixant rutes: %1$d de %2$d</string>
+    <!-- Shown on a yearly summary when the car is unknown -->
+    <string name="share_car_missing">Falta la imatge del cotxe perquè el servidor no ha respost. Torna-ho a provar quan estigui disponible.</string>
     <!-- Shown when a drive is too short to hide its ends -->
     <string name="share_route_hidden">El recorregut és massa curt per amagar-ne els extrems, així que no es dibuixa.</string>
     <!-- Shown when the drives to share cannot be found -->
@@ -1512,10 +1514,10 @@
     <string name="share_title_drive">El meu trajecte</string>
     <!-- Title printed on the picture of a road trip when places are hidden -->
     <string name="share_title_trip">El meu viatge</string>
-    <!-- Title printed on the picture of a year. %1$s = year -->
-    <string name="share_title_year">Les meves rutes del %1$s</string>
-    <!-- Title printed on the picture of every drive ever -->
-    <string name="share_title_all_time">Totes les meves rutes</string>
+    <!-- Title printed on the yearly summary, next to the car. %1$s = year, as in "My 2026" -->
+    <string name="share_title_year">El meu %1$s</string>
+    <!-- Title printed on the summary of all time, next to the car -->
+    <string name="share_title_all_time">El meu Tesla fins avui</string>
     <!-- Title printed on the picture of the drives listed with the current filters -->
     <string name="share_title_filtered">Les meves rutes</string>
     <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
@@ -1533,6 +1535,11 @@
     <string name="share_item_cost">Cost de càrrega</string>
     <!-- %1$s = distance unit, km or mi -->
     <string name="share_item_cost_per_100">Cost per 100 %1$s</string>
+    <!-- Captions above the bars of the chart -->
+    <string name="share_chart_by_month">Distància per mes</string>
+    <string name="share_chart_by_year">Distància per any</string>
+    <!-- Switch for that chart -->
+    <string name="share_item_chart">Gràfic de distància</string>
     <string name="share_item_dates">Dates</string>
     <string name="share_item_places">Llocs</string>
     <string name="share_item_car">Cotxe</string>

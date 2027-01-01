@@ -59,9 +59,10 @@ The Drives screen draws every listed drive on one map (`DrivesMapCard`). Teslama
 
 ### Share images
 
-`ui/screens/share/` turns a drive, a trip, a year, all time or the filtered drives list into a PNG. `Screen.ShareImage` carries only ids (or the year); `ShareImageViewModel` loads the summaries from Room, falling back to the API for drives not synced yet, and the routes through `DriveRouteRepository`. Unlike the Drives map there is no 200-drive limit, because a year with routes missing would be wrong: the first image of a year downloads every route, 4 at a time, and the rest come from the cache.
+`ui/screens/share/` turns a drive, a trip, a year, all time or the filtered drives list into a PNG. `Screen.ShareImage` carries only ids (or the year); `ShareImageViewModel` loads the summaries from Room, falling back to the API for drives not synced yet, and the routes through `DriveRouteRepository`. Unlike the Drives map there is no 200-drive limit, because a list with routes missing would be wrong: the first image downloads every route, 4 at a time, and the rest come from the cache.
 
 - `ShareImageRenderer` paints straight onto a `Canvas`, so the preview is the shared file. It always uses the same dark look, whatever the theme or the car's palette.
+- A year and all time (`ShareKind.isSummary`) show the car instead of a map, the same image as the dashboard, with a chart of the distance per month or per year. They load no routes. For a map of a whole year, filter the Drives list by that year and share it.
 - Overviews use the country outlines bundled in `assets/country_borders.bin` (see [ASSETS.md](ASSETS.md)) and need no connection. Views narrower than 250 km use recoloured OpenStreetMap tiles, and their credit cannot be switched off.
 - Each entry of `ShareItem` is a switch on the screen. `ShareContent.availableItems` decides which ones are offered: charging cost is not, for a single drive or a filtered list, since charges cannot be attributed to those drives.
 - `RoutePrivacy` cuts 500 m off both ends of every drive, on by default. City markers are placed on the cut route, never on the hidden end. Turning **Places** off also removes the street tiles, which have names printed on them.

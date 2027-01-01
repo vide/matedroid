@@ -2,6 +2,7 @@ package com.matedroid.ui.screens.share
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
 import androidx.core.content.FileProvider
@@ -10,6 +11,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.matedroid.R
+import com.matedroid.data.api.models.CarData
 import com.matedroid.data.api.models.DriveData
 import com.matedroid.data.api.models.Units
 import com.matedroid.data.local.SettingsDataStore
@@ -24,6 +26,7 @@ import com.matedroid.data.repository.TeslamateRepository
 import com.matedroid.data.sync.toDriveSummary
 import com.matedroid.domain.DriveRouteRepository
 import com.matedroid.domain.UnitSystem
+import com.matedroid.domain.model.CarImageResolver
 import com.matedroid.domain.model.UnitFormatter
 import com.matedroid.domain.share.RoutePrivacy
 import com.matedroid.domain.share.ShareContent
@@ -59,6 +62,10 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.osmdroid.util.GeoPoint
 import java.io.File
+import java.io.IOException
+import java.time.Month
+import java.time.format.TextStyle
+import java.util.Locale
 import javax.inject.Inject
 
 data class ShareImageUiState(
@@ -76,6 +83,10 @@ data class ShareImageUiState(
     val isRouteHidden: Boolean = false,
     /** Nothing to share: the drives could not be found, here or on the server. */
     val isEmpty: Boolean = false,
+    /** False for a summary, which has no map and so nothing to hide on it. */
+    val hasMap: Boolean = true,
+    /** A summary could not show the car, because the server did not answer. */
+    val isCarMissing: Boolean = false,
     val isPreparing: Boolean = false,
     val shareFailed: Boolean = false,
     /** Set once the image is written; the screen launches the share sheet and clears it. */
@@ -101,13 +112,14 @@ class ShareImageViewModel @Inject constructor(
 
     private val request = savedStateHandle.toRoute<Screen.ShareImage>()
 
-    private val _uiState = MutableStateFlow(ShareImageUiState())
+    private val _uiState = MutableStateFlow(ShareImageUiState(hasMap = !request.kind.isSummary))
     val uiState: StateFlow<ShareImageUiState> = _uiState.asStateFlow()
 
     private val options = MutableStateFlow<ShareOptions?>(null)
     private val content = MutableStateFlow<ShareContent?>(null)
     private val routes = MutableStateFlow<Map<Int, List<GeoPoint>>>(emptyMap())
     private var places = SharePlaces(emptyList())
+    private var carImage: Bitmap? = null
 
     init {
         viewModelScope.launch {
@@ -122,8 +134,13 @@ class ShareImageViewModel @Inject constructor(
                 return@launch
             }
             _uiState.update { it.copy(availableItems = loaded.availableItems) }
-            content.value = loaded
-            loadRoutes(loaded.drives)
+            if (loaded.kind.isSummary) {
+                _uiState.update { it.copy(isLoadingRoutes = false, isCarMissing = carImage == null) }
+                content.value = loaded
+            } else {
+                content.value = loaded
+                loadRoutes(loaded.drives)
+            }
         }
         viewModelScope.launch {
             combine(content.filterNotNull(), options.filterNotNull(), routes, ::Triple)
@@ -183,7 +200,11 @@ class ShareImageViewModel @Inject constructor(
             .filter { it.driveId in driveIds }
             .mapNotNull { it.startCountryCode }
             .distinct().size
-        places = SharePlaces(geocodeCacheDao.getAll())
+        if (kind.isSummary) {
+            carImage = car.await()?.let { loadCarImage(it) }
+        } else {
+            places = SharePlaces(geocodeCacheDao.getAll())
+        }
 
         ShareContent.from(
             kind = kind,
@@ -197,6 +218,27 @@ class ShareImageViewModel @Inject constructor(
             units = units.await() ?: Units(unitOfLength = if (UnitSystem.isImperial) "mi" else "km"),
             currencySymbol = Currency.findByCode(settingsDataStore.settings.first().currencyCode).symbol
         )
+    }
+
+    /** The picture the dashboard shows, including a model or wheels picked by hand. */
+    private suspend fun loadCarImage(car: CarData): Bitmap? {
+        val model = car.carDetails?.model
+        val color = car.carExterior?.exteriorColor
+        val picked = settingsDataStore.carImageOverrides.first()[car.carId]
+        val path = if (picked != null) {
+            CarImageResolver.getAssetPathForOverride(
+                picked.variant, CarImageResolver.mapColor(color), picked.wheelCode
+            )
+        } else {
+            CarImageResolver.getAssetPath(model, color, car.carExterior?.wheelType, car.carDetails?.trimBadging)
+        }
+        return sequenceOf(path, CarImageResolver.getDefaultAssetPath(model)).firstNotNullOfOrNull { asset ->
+            try {
+                context.assets.open(asset).use { BitmapFactory.decodeStream(it) }
+            } catch (_: IOException) {
+                null
+            }
+        }
     }
 
     /** The first sync takes hours, and the drives list does not wait for it, so neither can this. */
@@ -247,6 +289,7 @@ class ShareImageViewModel @Inject constructor(
     private suspend fun draw(
         content: ShareContent, options: ShareOptions, routes: Map<Int, List<GeoPoint>>
     ) {
+        val locale = context.resources.configuration.locales[0]
         val (model, isHidden) = withContext(Dispatchers.Default) {
             val shown = if (options.hideRouteEnds) {
                 routes.mapValues { (_, route) -> RoutePrivacy.trimEnds(route) }
@@ -264,7 +307,15 @@ class ShareImageViewModel @Inject constructor(
                 places = places.toMark(content, routes, shown),
                 showPlaces = ShareItem.PLACES in options.items,
                 appName = context.getString(R.string.app_name).takeIf { ShareItem.APP_NAME in options.items },
-                locale = context.resources.configuration.locales[0]
+                car = ShareImageModel.Car(
+                    image = carImage,
+                    headline = figureValue(content, ShareItem.DISTANCE)
+                        .takeIf { ShareItem.DISTANCE in options.items }
+                ).takeIf { content.kind.isSummary },
+                chart = chart(content, locale).takeIf {
+                    ShareItem.CHART in options.items && ShareItem.CHART in content.availableItems
+                },
+                locale = locale
             )
             model to (drawable.isEmpty() && routes.values.any { it.size >= 2 })
         }
@@ -303,6 +354,8 @@ class ShareImageViewModel @Inject constructor(
     private fun figures(content: ShareContent, items: Set<ShareItem>): List<ShareImageModel.Figure> =
         ShareItem.entries
             .filter { it.isFigure && it in items && it in content.availableItems }
+            // A summary has it in large type next to the car.
+            .filterNot { it == ShareItem.DISTANCE && content.kind.isSummary }
             .map { item ->
                 val units = content.units
                 val label = if (item == ShareItem.COST_PER_100) {
@@ -312,6 +365,20 @@ class ShareImageViewModel @Inject constructor(
                 }
                 ShareImageModel.Figure(figureValue(content, item), label)
             }
+
+    private fun chart(content: ShareContent, locale: Locale) = ShareImageModel.Chart(
+        label = context.getString(
+            if (content.kind == ShareKind.YEAR) R.string.share_chart_by_month else R.string.share_chart_by_year
+        ),
+        bars = content.distanceByPeriod.map { (period, distance) ->
+            val label = if (content.kind == ShareKind.YEAR) {
+                Month.of(period).getDisplayName(TextStyle.NARROW_STANDALONE, locale)
+            } else {
+                period.toString()
+            }
+            ShareImageModel.Bar(label, distance)
+        }
+    )
 
     private fun figureValue(content: ShareContent, item: ShareItem): String {
         val units = content.units
@@ -334,7 +401,7 @@ class ShareImageViewModel @Inject constructor(
             ShareItem.COST -> UnitFormatter.formatCost(content.cost ?: 0.0, content.currencySymbol)
             ShareItem.COST_PER_100 ->
                 UnitFormatter.formatCost(content.costPer100 ?: 0.0, content.currencySymbol)
-            ShareItem.DATES, ShareItem.PLACES, ShareItem.CAR, ShareItem.APP_NAME ->
+            ShareItem.CHART, ShareItem.DATES, ShareItem.PLACES, ShareItem.CAR, ShareItem.APP_NAME ->
                 error("$item is not a figure")
         }
     }

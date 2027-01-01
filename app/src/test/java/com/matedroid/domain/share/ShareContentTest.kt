@@ -64,6 +64,18 @@ class ShareContentTest {
         assertTrue(ShareItem.COST in year)
         assertTrue(ShareItem.DC_CHARGES in year)
         assertFalse(ShareItem.BATTERY in year)
+        assertFalse(ShareItem.PLACES in year)
+        assertTrue(ShareItem.CHART in year)
+    }
+
+    @Test
+    fun `the chart of all time keeps the years without drives`() {
+        val drives = listOf(shareDrive(1, "2023-05-01"), shareDrive(2, "2025-05-01"), shareDrive(3, "2025-06-01"))
+        assertEquals(
+            listOf(2023 to 352.0, 2024 to 0.0, 2025 to 704.0),
+            content(ShareKind.ALL_TIME, drives, null).distanceByPeriod
+        )
+        assertTrue(content(ShareKind.FILTERED, drives, null).distanceByPeriod.isEmpty())
     }
 
     @Test
@@ -91,14 +103,14 @@ class ShareContentTest {
     }
 
     @Test
-    fun `a year marks its cities by number of visits`() {
+    fun `a list marks its cities by number of visits`() {
         val route = listOf(GeoPoint(39.47, -0.37), GeoPoint(40.41, -3.70))
         val drives = listOf(
             shareDrive(1), shareDrive(2, to = "Plaza 3, Sevilla"), shareDrive(3, to = "Plaza 3, Sevilla")
         )
         val routes = drives.associate { it.driveId to route }
         val marks = SharePlaces(emptyList())
-            .toMark(content(ShareKind.YEAR, drives, emptyList()), routes, routes)
+            .toMark(content(ShareKind.FILTERED, drives, emptyList()), routes, routes)
         assertEquals(listOf("Valencia", "Sevilla", "Madrid"), marks.map { it.name })
     }
 }
