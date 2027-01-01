@@ -1599,4 +1599,63 @@
 
     <string name="trips_awaiting_title">Warten auf die Fahrten</string>
     <string name="trips_awaiting_body">Deine Trips sind da, aber die Fahrten, aus denen sie bestehen, werden noch geladen. Sie erscheinen nach und nach, während die Synchronisierung läuft.</string>
+
+    <!-- Share image -->
+    <!-- Title of the screen that makes a picture to share, and label of the button opening it -->
+    <string name="share_image_title">Bild teilen</string>
+    <!-- Button opening Android's share sheet with the picture -->
+    <string name="share_button">Teilen</string>
+    <!-- Section: shape of the picture (4:5, 1:1…) -->
+    <string name="share_format">Format</string>
+    <!-- Section: what the picture shows -->
+    <string name="share_data">Angezeigte Daten</string>
+    <!-- Switch that cuts the ends off the routes for privacy -->
+    <string name="share_hide_ends">Anfang und Ende der Strecken ausblenden</string>
+    <!-- Explains the switch above -->
+    <string name="share_hide_ends_summary">Lässt die ersten und letzten 500 m jeder Fahrt weg, damit niemand erkennt, wo du wohnst.</string>
+    <!-- Progress while routes download. %1$d = done, %2$d = total -->
+    <string name="share_loading_routes">Strecken werden geladen: %1$d von %2$d</string>
+    <!-- Shown when a drive is too short to hide its ends -->
+    <string name="share_route_hidden">Die Strecke ist zu kurz, um ihre Enden auszublenden, und wird daher nicht gezeichnet.</string>
+    <!-- Shown when the drives to share cannot be found -->
+    <string name="share_empty">Diese Fahrten konnten nicht geladen werden.</string>
+    <!-- Shown when the picture could not be saved -->
+    <string name="share_failed">Das Bild konnte nicht erstellt werden.</string>
+    <!-- Accessibility: describes the preview -->
+    <string name="share_preview">Vorschau des Bildes</string>
+    <!-- Title printed on the picture when places are hidden -->
+    <string name="share_title_drive">Meine Fahrt</string>
+    <!-- Title printed on the picture of a road trip when places are hidden -->
+    <string name="share_title_trip">Meine Reise</string>
+    <!-- Title printed on the picture of a year. %1$s = year -->
+    <string name="share_title_year">Meine Strecken %1$s</string>
+    <!-- Title printed on the picture of every drive ever -->
+    <string name="share_title_all_time">Alle meine Strecken</string>
+    <!-- Title printed on the picture of the drives listed with the current filters -->
+    <string name="share_title_filtered">Meine Strecken</string>
+    <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
+    <string name="share_item_distance">Strecke</string>
+    <string name="share_item_drives">Fahrten</string>
+    <string name="share_item_duration">Fahrzeit</string>
+    <!-- Driving time of a day or more. %1$,d = hours -->
+    <string name="share_hours">%1$,d h</string>
+    <string name="share_item_efficiency">Verbrauch</string>
+    <string name="share_item_energy">Energieverbrauch</string>
+    <string name="share_item_dc_charges">Schnellladungen</string>
+    <string name="share_item_countries">Länder</string>
+    <string name="share_item_battery">Batterie</string>
+    <string name="share_item_top_speed">Höchstgeschwindigkeit</string>
+    <string name="share_item_cost">Ladekosten</string>
+    <!-- %1$s = distance unit, km or mi -->
+    <string name="share_item_cost_per_100">Kosten pro 100 %1$s</string>
+    <string name="share_item_dates">Datum</string>
+    <string name="share_item_places">Orte</string>
+    <string name="share_item_car">Auto</string>
+    <!-- Prints the name MateDroid on the picture -->
+    <string name="share_item_app_name">MateDroid-Name</string>
+    <!-- Shown when some routes are missing from the picture. %d = how many -->
+    <plurals name="share_routes_failed">
+        <item quantity="one">%d Strecke konnte nicht geladen werden.</item>
+        <item quantity="other">%d Strecken konnten nicht geladen werden.</item>
+    </plurals>
 </resources>

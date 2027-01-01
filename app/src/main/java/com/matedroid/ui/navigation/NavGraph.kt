@@ -43,6 +43,7 @@ import com.matedroid.ui.screens.settings.sections.DataSyncSettingsScreen
 import com.matedroid.ui.screens.settings.sections.DebugSettingsScreen
 import com.matedroid.ui.screens.settings.sections.DisplaySettingsScreen
 import com.matedroid.ui.screens.settings.sections.NotificationSettingsScreen
+import com.matedroid.ui.screens.share.ShareImageScreen
 import com.matedroid.ui.screens.stats.CountriesVisitedScreen
 import com.matedroid.ui.screens.stats.RegionsVisitedScreen
 import com.matedroid.ui.screens.stats.StatsScreen
@@ -53,6 +54,7 @@ import com.matedroid.ui.screens.trips.TripsScreen
 import com.matedroid.ui.screens.updates.SoftwareVersionsScreen
 import com.matedroid.ui.screens.wherewasi.WhereWasIScreen
 import com.matedroid.domain.model.YearFilter
+import com.matedroid.domain.share.ShareKind
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -143,6 +145,18 @@ sealed interface Screen {
 
     @Serializable
     data class SentryHistory(val carId: Int, val exteriorColor: String? = null) : Screen
+
+    /** [driveIds] and [chargeIds] are comma-separated; a year or all time needs neither. */
+    @Serializable
+    data class ShareImage(
+        val carId: Int,
+        val kind: ShareKind,
+        val driveIds: String = "",
+        val chargeIds: String = "",
+        val year: Int = -1,
+        val name: String? = null,
+        val exteriorColor: String? = null
+    ) : Screen
 }
 
 @Composable
@@ -396,6 +410,16 @@ fun NavGraph(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToDriveDetail = { driveId ->
                     navController.navigate(Screen.DriveDetail(route.carId, driveId, route.exteriorColor))
+                },
+                onShare = { driveIds ->
+                    navController.navigate(
+                        Screen.ShareImage(
+                            carId = route.carId,
+                            kind = ShareKind.FILTERED,
+                            driveIds = driveIds.joinToString(","),
+                            exteriorColor = route.exteriorColor
+                        )
+                    )
                 }
             )
         }
@@ -412,6 +436,16 @@ fun NavGraph(
                 },
                 onNavigateToCompare = { baseDriveId ->
                     navController.navigate(Screen.CompareDrives(route.carId, baseDriveId, route.exteriorColor))
+                },
+                onShare = {
+                    navController.navigate(
+                        Screen.ShareImage(
+                            carId = route.carId,
+                            kind = ShareKind.DRIVE,
+                            driveIds = route.driveId.toString(),
+                            exteriorColor = route.exteriorColor
+                        )
+                    )
                 }
             )
         }
@@ -484,6 +518,16 @@ fun NavGraph(
                 },
                 onNavigateToCountriesVisited = { year ->
                     navController.navigate(Screen.CountriesVisited(route.carId, route.exteriorColor, year ?: -1))
+                },
+                onShare = { year ->
+                    navController.navigate(
+                        Screen.ShareImage(
+                            carId = route.carId,
+                            kind = if (year != null) ShareKind.YEAR else ShareKind.ALL_TIME,
+                            year = year ?: -1,
+                            exteriorColor = route.exteriorColor
+                        )
+                    )
                 }
             )
         }
@@ -588,7 +632,27 @@ fun NavGraph(
                     navController.navigate(
                         Screen.RegionsVisited(route.carId, countryCode, countryName, route.exteriorColor)
                     )
+                },
+                onShare = { trip ->
+                    navController.navigate(
+                        Screen.ShareImage(
+                            carId = route.carId,
+                            kind = ShareKind.TRIP,
+                            driveIds = trip.drives.joinToString(",") { it.driveId.toString() },
+                            chargeIds = trip.charges.joinToString(",") { it.chargeId.toString() },
+                            name = trip.name,
+                            exteriorColor = route.exteriorColor
+                        )
+                    )
                 }
+            )
+        }
+
+        composable<Screen.ShareImage> { backStackEntry ->
+            val route = backStackEntry.toRoute<Screen.ShareImage>()
+            ShareImageScreen(
+                exteriorColor = route.exteriorColor,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 

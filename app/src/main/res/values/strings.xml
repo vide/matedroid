@@ -1659,4 +1659,63 @@
     <!-- Trips list when restored trips cannot be drawn until their drives sync -->
     <string name="trips_awaiting_title">Waiting for your drives</string>
     <string name="trips_awaiting_body">Your trips are here, but the drives they are made of are still downloading. They will appear as the sync goes on.</string>
+
+    <!-- Share image -->
+    <!-- Title of the screen that makes a picture to share, and label of the button opening it -->
+    <string name="share_image_title">Share image</string>
+    <!-- Button opening Android's share sheet with the picture -->
+    <string name="share_button">Share</string>
+    <!-- Section: shape of the picture (4:5, 1:1…) -->
+    <string name="share_format">Format</string>
+    <!-- Section: what the picture shows -->
+    <string name="share_data">Data to show</string>
+    <!-- Switch that cuts the ends off the routes for privacy -->
+    <string name="share_hide_ends">Hide the start and end of routes</string>
+    <!-- Explains the switch above -->
+    <string name="share_hide_ends_summary">Leaves out the first and last 500 m of each drive, so nobody can tell where you live.</string>
+    <!-- Progress while routes download. %1$d = done, %2$d = total -->
+    <string name="share_loading_routes">Downloading routes: %1$d of %2$d</string>
+    <!-- Shown when a drive is too short to hide its ends -->
+    <string name="share_route_hidden">This drive is too short to hide its ends, so the route is not drawn.</string>
+    <!-- Shown when the drives to share cannot be found -->
+    <string name="share_empty">These drives could not be loaded.</string>
+    <!-- Shown when the picture could not be saved -->
+    <string name="share_failed">The image could not be created.</string>
+    <!-- Accessibility: describes the preview -->
+    <string name="share_preview">Preview of the image</string>
+    <!-- Title printed on the picture when places are hidden -->
+    <string name="share_title_drive">My drive</string>
+    <!-- Title printed on the picture of a road trip when places are hidden -->
+    <string name="share_title_trip">My trip</string>
+    <!-- Title printed on the picture of a year. %1$s = year -->
+    <string name="share_title_year">My %1$s routes</string>
+    <!-- Title printed on the picture of every drive ever -->
+    <string name="share_title_all_time">All my routes</string>
+    <!-- Title printed on the picture of the drives listed with the current filters -->
+    <string name="share_title_filtered">My routes</string>
+    <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
+    <string name="share_item_distance">Distance</string>
+    <string name="share_item_drives">Drives</string>
+    <string name="share_item_duration">Driving time</string>
+    <!-- Driving time of a day or more. %1$,d = hours -->
+    <string name="share_hours">%1$,d h</string>
+    <string name="share_item_efficiency">Consumption</string>
+    <string name="share_item_energy">Energy used</string>
+    <string name="share_item_dc_charges">Fast charges</string>
+    <string name="share_item_countries">Countries</string>
+    <string name="share_item_battery">Battery</string>
+    <string name="share_item_top_speed">Top speed</string>
+    <string name="share_item_cost">Charging cost</string>
+    <!-- %1$s = distance unit, km or mi -->
+    <string name="share_item_cost_per_100">Cost per 100 %1$s</string>
+    <string name="share_item_dates">Dates</string>
+    <string name="share_item_places">Places</string>
+    <string name="share_item_car">Car</string>
+    <!-- Prints the name MateDroid on the picture -->
+    <string name="share_item_app_name">MateDroid name</string>
+    <!-- Shown when some routes are missing from the picture. %d = how many -->
+    <plurals name="share_routes_failed">
+        <item quantity="one">%d route could not be downloaded.</item>
+        <item quantity="other">%d routes could not be downloaded.</item>
+    </plurals>
 </resources>

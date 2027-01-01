@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Sync
@@ -83,6 +84,7 @@ fun StatsScreen(
     onNavigateToChargeDetail: (Int) -> Unit = {},
     onNavigateToDayDetail: (String) -> Unit = {},
     onNavigateToCountriesVisited: (Int?) -> Unit = {}, // year (null for all time)
+    onShare: (year: Int?) -> Unit = {}, // null for all time
     viewModel: StatsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -179,6 +181,16 @@ fun StatsScreen(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.back)
                         )
+                    }
+                },
+                actions = {
+                    if ((uiState.carStats?.quickStats?.totalDrives ?: 0) > 0) {
+                        IconButton(onClick = { onShare((uiState.selectedYearFilter as? YearFilter.Year)?.year) }) {
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = stringResource(R.string.share_image_title)
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

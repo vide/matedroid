@@ -1484,4 +1484,63 @@
 
     <string name="trips_awaiting_title">Esperant els trajectes</string>
     <string name="trips_awaiting_body">Els viatges hi són, però els trajectes que els formen encara s\'estan baixant. Aniran apareixent a mesura que avanci la sincronització.</string>
+
+    <!-- Share image -->
+    <!-- Title of the screen that makes a picture to share, and label of the button opening it -->
+    <string name="share_image_title">Comparteix la imatge</string>
+    <!-- Button opening Android's share sheet with the picture -->
+    <string name="share_button">Comparteix</string>
+    <!-- Section: shape of the picture (4:5, 1:1…) -->
+    <string name="share_format">Format</string>
+    <!-- Section: what the picture shows -->
+    <string name="share_data">Dades a mostrar</string>
+    <!-- Switch that cuts the ends off the routes for privacy -->
+    <string name="share_hide_ends">Amaga l\'inici i el final de les rutes</string>
+    <!-- Explains the switch above -->
+    <string name="share_hide_ends_summary">Omet els primers i els últims 500 m de cada trajecte, perquè ningú sàpiga on vius.</string>
+    <!-- Progress while routes download. %1$d = done, %2$d = total -->
+    <string name="share_loading_routes">Baixant rutes: %1$d de %2$d</string>
+    <!-- Shown when a drive is too short to hide its ends -->
+    <string name="share_route_hidden">El recorregut és massa curt per amagar-ne els extrems, així que no es dibuixa.</string>
+    <!-- Shown when the drives to share cannot be found -->
+    <string name="share_empty">No s\'han pogut carregar aquests trajectes.</string>
+    <!-- Shown when the picture could not be saved -->
+    <string name="share_failed">No s\'ha pogut crear la imatge.</string>
+    <!-- Accessibility: describes the preview -->
+    <string name="share_preview">Previsualització de la imatge</string>
+    <!-- Title printed on the picture when places are hidden -->
+    <string name="share_title_drive">El meu trajecte</string>
+    <!-- Title printed on the picture of a road trip when places are hidden -->
+    <string name="share_title_trip">El meu viatge</string>
+    <!-- Title printed on the picture of a year. %1$s = year -->
+    <string name="share_title_year">Les meves rutes del %1$s</string>
+    <!-- Title printed on the picture of every drive ever -->
+    <string name="share_title_all_time">Totes les meves rutes</string>
+    <!-- Title printed on the picture of the drives listed with the current filters -->
+    <string name="share_title_filtered">Les meves rutes</string>
+    <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
+    <string name="share_item_distance">Distància</string>
+    <string name="share_item_drives">Trajectes</string>
+    <string name="share_item_duration">Temps al volant</string>
+    <!-- Driving time of a day or more. %1$,d = hours -->
+    <string name="share_hours">%1$,d h</string>
+    <string name="share_item_efficiency">Consum</string>
+    <string name="share_item_energy">Energia usada</string>
+    <string name="share_item_dc_charges">Càrregues ràpides</string>
+    <string name="share_item_countries">Països</string>
+    <string name="share_item_battery">Bateria</string>
+    <string name="share_item_top_speed">Velocitat màxima</string>
+    <string name="share_item_cost">Cost de càrrega</string>
+    <!-- %1$s = distance unit, km or mi -->
+    <string name="share_item_cost_per_100">Cost per 100 %1$s</string>
+    <string name="share_item_dates">Dates</string>
+    <string name="share_item_places">Llocs</string>
+    <string name="share_item_car">Cotxe</string>
+    <!-- Prints the name MateDroid on the picture -->
+    <string name="share_item_app_name">Nom MateDroid</string>
+    <!-- Shown when some routes are missing from the picture. %d = how many -->
+    <plurals name="share_routes_failed">
+        <item quantity="one">No s\'ha pogut baixar %d ruta.</item>
+        <item quantity="other">No s\'han pogut baixar %d rutes.</item>
+    </plurals>
 </resources>

@@ -13,7 +13,6 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -123,9 +122,9 @@ class StaticMapRenderer @Inject constructor(
      * The client has a disk cache, so on a drive most of these are served locally and only
      * the tiles newly scrolled into view reach the network.
      */
-    private suspend fun fetchTiles(
+    suspend fun fetchTiles(
         placements: List<SlippyMap.TilePlacement>
-    ): List<Pair<SlippyMap.TilePlacement, Bitmap>> = coroutineScope {
+    ): List<Pair<SlippyMap.TilePlacement, Bitmap>> = withContext(Dispatchers.IO) {
         placements
             .map { placement -> async { placement to fetchTile(placement) } }
             .awaitAll()

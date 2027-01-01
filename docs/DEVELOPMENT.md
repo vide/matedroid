@@ -57,6 +57,18 @@ Never instantiate an osmdroid `MapView` inside a raw `AndroidView` — use `Rout
 
 The Drives screen draws every listed drive on one map (`DrivesMapCard`). TeslamateAPI only returns positions in the drive detail, so each route costs one request: `DrivesViewModel` asks for nothing until the card is composed, runs at most 4 requests at a time and stops at the 200 newest drives (`MAX_MAP_DRIVES`); the label over the map says so whenever some drives are missing from it. `DriveRouteRepository` keeps the simplified routes as files in `cacheDir/drive_routes/`, keyed by server, car, drive id and start date. They are deliberately not a Room table: they can be downloaded again, and bumping the schema makes existing backups lose their stats section.
 
+### Share images
+
+`ui/screens/share/` turns a drive, a trip, a year, all time or the filtered drives list into a PNG. `Screen.ShareImage` carries only ids (or the year); `ShareImageViewModel` loads the summaries from Room, falling back to the API for drives not synced yet, and the routes through `DriveRouteRepository`. Unlike the Drives map there is no 200-drive limit, because a year with routes missing would be wrong: the first image of a year downloads every route, 4 at a time, and the rest come from the cache.
+
+- `ShareImageRenderer` paints straight onto a `Canvas`, so the preview is the shared file. It always uses the same dark look, whatever the theme or the car's palette.
+- Overviews use the country outlines bundled in `assets/country_borders.bin` (see [ASSETS.md](ASSETS.md)) and need no connection. Views narrower than 250 km use recoloured OpenStreetMap tiles, and their credit cannot be switched off.
+- Each entry of `ShareItem` is a switch on the screen. `ShareContent.availableItems` decides which ones are offered: charging cost is not, for a single drive or a filtered list, since charges cannot be attributed to those drives.
+- `RoutePrivacy` cuts 500 m off both ends of every drive, on by default. City markers are placed on the cut route, never on the hidden end. Turning **Places** off also removes the street tiles, which have names printed on them.
+- Images are staged in `cacheDir/share_images/` and exposed through the `FileProvider`.
+
+`ShareImageRendererTest` paints real images and leaves them in `app/build/share-images/`: look at them after touching the renderer.
+
 ### Detail-screen building blocks
 
 Charge Details and Drive Details share one layout: a hero sitting directly on the screen background (caption, dominant figure in `palette.accent`, a row of labelled figures, divider, footer), then a row of accent tiles, then `palette.surface` cards. The two repeated pieces live in `ui/components/DetailHero.kt` — `HeroStat(label, value)` for the labelled figures under the dominant number, and `AccentStatTile(label, value, accent)` for the tinted tiles. Use them instead of copying the styling; `DriveStatTile` stays private because it adds a warning icon and auto-sizing.
@@ -145,7 +157,7 @@ the threshold must stay in its `remember` keys or a changed setting won't repain
 
 Some of what the app holds can never be fetched again from Teslamate: the trips the user merged, renamed or edited by hand, the sentry alerts the app spotted itself by polling `center_display_state`, and the app's own settings. Settings → Backup writes all of that into one JSON file and hands it to the share sheet; the same page reads one back through the system file picker.
 
-**The app never decides where a backup lives.** It stages the file in `cacheDir/backups/`, exposes it through the `FileProvider` in the manifest — `res/xml/file_paths.xml` opens that one directory and nothing else — and fires `ACTION_SEND`. Whether it ends up in Drive, a chat or on a cable is the user's business. Restoring comes back through `ActivityResultContracts.OpenDocument`, which reaches all the same places; it accepts any MIME type on purpose, because storage providers label a `.json` anything from `application/json` to `application/octet-stream` and a greyed-out backup file is a dead end.
+**The app never decides where a backup lives.** It stages the file in `cacheDir/backups/`, exposes it through the `FileProvider` in the manifest — `res/xml/file_paths.xml` opens that directory and the one for share images, nothing else — and fires `ACTION_SEND`. Whether it ends up in Drive, a chat or on a cable is the user's business. Restoring comes back through `ActivityResultContracts.OpenDocument`, which reaches all the same places; it accepts any MIME type on purpose, because storage providers label a `.json` anything from `application/json` to `application/octet-stream` and a greyed-out backup file is a dead end.
 
 **What goes in.** `BackupSection` is the registry. `TRIPS` and `SETTINGS` are `alwaysIncluded`; the other four are checkboxes the export screen asks about on every export. `SENTRY` and `PLACES` start ticked because rebuilding them is impossible or slow — place names are re-geocoded at Nominatim's one lookup per second. `TRIP_MAPS` and `STATS` start unticked because Teslamate can supply them again and they are what makes a file large.
 

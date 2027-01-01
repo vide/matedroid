@@ -360,3 +360,15 @@ The script will:
 3. **API Changes**: Tesla may deprecate or change compositor endpoints without notice.
 
 4. **Better Highland/Juniper Detection**: Could potentially use VIN decoding or manufacture date if available from TeslamateAPI.
+
+---
+
+## Country Borders
+
+`app/src/main/assets/country_borders.bin` (750 KB) holds the country outlines behind the share images. The data is [Natural Earth](https://www.naturalearthdata.com/) 1:10m, which is in the public domain, in its German point of view on disputed borders. To rebuild it, with `uv` installed:
+
+```bash
+./util/build_country_borders.py
+```
+
+The script documents the binary format, which `CountryBorders` reads.

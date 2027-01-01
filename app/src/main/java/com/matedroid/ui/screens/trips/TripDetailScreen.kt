@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -130,6 +131,7 @@ fun TripDetailScreen(
     onNavigateToDriveDetail: (driveId: Int) -> Unit = {},
     onNavigateToChargeDetail: (chargeId: Int) -> Unit = {},
     onNavigateToCountryStats: (countryCode: String) -> Unit = {},
+    onShare: (Trip) -> Unit = {},
     viewModel: TripDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -187,6 +189,14 @@ fun TripDetailScreen(
                     }
                 },
                 actions = {
+                    uiState.trip?.let { trip ->
+                        IconButton(onClick = { onShare(trip) }) {
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = stringResource(R.string.share_image_title)
+                            )
+                        }
+                    }
                     if (uiState.savedTripId != null) {
                         IconButton(onClick = viewModel::openRenameDialog) {
                             Icon(

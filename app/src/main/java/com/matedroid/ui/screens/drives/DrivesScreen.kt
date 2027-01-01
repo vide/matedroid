@@ -22,6 +22,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.DirectionsCar
 import com.matedroid.ui.icons.CustomIcons
 import androidx.compose.material.icons.filled.Speed
@@ -95,6 +96,7 @@ fun DrivesScreen(
     exteriorColor: String? = null,
     onNavigateBack: () -> Unit,
     onNavigateToDriveDetail: (driveId: Int) -> Unit,
+    onShare: (driveIds: List<Int>) -> Unit = {},
     viewModel: DrivesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -138,6 +140,16 @@ fun DrivesScreen(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.back)
                         )
+                    }
+                },
+                actions = {
+                    if (uiState.drives.isNotEmpty() && !uiState.isFilterLoading) {
+                        IconButton(onClick = { onShare(uiState.drives.map { it.driveId }) }) {
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = stringResource(R.string.share_image_title)
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
