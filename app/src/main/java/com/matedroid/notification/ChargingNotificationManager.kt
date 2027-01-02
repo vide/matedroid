@@ -125,7 +125,7 @@ class ChargingNotificationManager @Inject constructor(
                 contentText = contentText,
                 // Bare duration: in the collapsed view it shares the line with the title
                 elapsedText = elapsedMinutes?.let { formatDuration(context.resources, it) },
-                chipText = buildChipText(batteryLevel, elapsedMinutes),
+                chipText = buildChipText(batteryLevel, minutesToLimit(status), dcFinishedPluggedIn),
                 batteryLevel = batteryLevel,
                 chargeLimit = chargeLimit,
                 liveChargeAvailable = effectiveLiveCharge,
@@ -173,15 +173,21 @@ class ChargingNotificationManager @Inject constructor(
     }
 
     /**
-     * Text of the status bar chip: battery level and elapsed time (e.g., "72% 25m").
+     * Text of the status bar chip: battery level and time left to the limit ("72% 25m"),
+     * or a check mark once the charge is over ("80% ✓").
      * Android recommends at most 7 characters, so the time is a single unit and is not
      * localized.
      */
-    private fun buildChipText(batteryLevel: Int, elapsedMinutes: Int?): String = when {
-        elapsedMinutes == null -> "$batteryLevel%"
-        elapsedMinutes < 60 -> "$batteryLevel% ${elapsedMinutes}m"
-        else -> "$batteryLevel% ${elapsedMinutes / 60}h"
+    private fun buildChipText(batteryLevel: Int, minutesLeft: Int?, dcFinishedPluggedIn: Boolean): String = when {
+        dcFinishedPluggedIn -> "$batteryLevel% \u2713"
+        minutesLeft == null -> "$batteryLevel%"
+        minutesLeft < 100 -> "$batteryLevel% ${minutesLeft}m"
+        else -> "$batteryLevel% ${(minutesLeft / 60.0).roundToInt()}h"
     }
+
+    /** Minutes until the charge limit, or null when the car gives no estimate. */
+    private fun minutesToLimit(status: CarStatus): Int? =
+        status.timeToFullCharge?.let { (it * 60).roundToInt() }?.takeIf { it > 0 }
 
     /**
      * Build the content text, most relevant line first: collapsed, only that one is visible.
@@ -196,7 +202,7 @@ class ChargingNotificationManager @Inject constructor(
         val headline = if (dcFinishedPluggedIn) {
             context.getString(R.string.charging_notification_dc_finished_content)
         } else {
-            buildTimeToLimit(status.timeToFullCharge, chargeLimit)
+            buildTimeToLimit(minutesToLimit(status), chargeLimit)
         }
 
         // While DC charging the car reports its idle on-board charger here, not the station
@@ -213,9 +219,8 @@ class ChargingNotificationManager @Inject constructor(
     }
 
     /** "35m to 80% · ready at 15:30", or just the limit when the car gives no estimate. */
-    private fun buildTimeToLimit(timeToFullCharge: Double?, chargeLimit: Int): String {
-        val minutes = timeToFullCharge?.let { (it * 60).roundToInt() }?.takeIf { it > 0 }
-            ?: return "\u2192 $chargeLimit%"
+    private fun buildTimeToLimit(minutes: Int?, chargeLimit: Int): String {
+        if (minutes == null) return "\u2192 $chargeLimit%"
         val readyAt = LocalDateTime.now()
             .plusMinutes(minutes.toLong())
             .formatTime(Locale.getDefault(), android.text.format.DateFormat.is24HourFormat(context))

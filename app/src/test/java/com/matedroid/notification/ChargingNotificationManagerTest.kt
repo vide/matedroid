@@ -85,9 +85,12 @@ class ChargingNotificationManagerTest {
     }
 
     @Test
-    fun `chip carries level and elapsed time`() {
-        assertEquals("72% 25m", build(status()).shortCriticalText)
-        assertEquals("72% 2h", build(status(), minutesAgo = 130).shortCriticalText)
+    fun `chip carries level and time left to the limit`() {
+        assertEquals("72% 30m", build(status()).shortCriticalText)
+        assertEquals("72% 3h", build(status(timeToFull = 2.75)).shortCriticalText)
+        assertEquals("72%", build(status(timeToFull = null)).shortCriticalText)
+        val finished = build(status(phases = null, timeToFull = 0.0, state = "Complete"), finished = true)
+        assertEquals("72% \u2713", finished.shortCriticalText)
     }
 
     @Test
