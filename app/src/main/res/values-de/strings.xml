@@ -1144,6 +1144,8 @@
     <string name="charging_notification_dc_finished_title">%s — Ladevorgang abgeschlossen</string>
     <!-- Notification content when DC charge is complete but cable still plugged -->
     <string name="charging_notification_dc_finished_content">Stecker abziehen, um den DC-Platz freizugeben</string>
+    <!-- Charging notification. %1$s is the time left (e.g. 35m), %2$d the charge limit percentage, %3$s the clock time it will be reached -->
+    <string name="charging_notification_time_to_limit">%1$s bis %2$d%% · fertig um %3$s</string>
     <!-- Warning banner title on the live charge screen when DC charge finished but still plugged -->
     <string name="dc_unplug_warning_title">Ladevorgang abgeschlossen</string>
     <!-- Warning banner message on the live charge screen -->

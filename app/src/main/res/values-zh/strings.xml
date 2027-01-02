@@ -1141,6 +1141,8 @@
     <string name="charging_notification_dc_finished_title">%s — 充电完成</string>
     <!-- Notification content when DC charge is complete but cable still plugged -->
     <string name="charging_notification_dc_finished_content">请拔出充电枪以释放直流充电位</string>
+    <!-- Charging notification. %1$s is the time left (e.g. 35m), %2$d the charge limit percentage, %3$s the clock time it will be reached -->
+    <string name="charging_notification_time_to_limit">%1$s后充至 %2$d%% · %3$s 完成</string>
     <!-- Warning banner title on the live charge screen when DC charge finished but still plugged -->
     <string name="dc_unplug_warning_title">充电完成</string>
     <!-- Warning banner message on the live charge screen -->

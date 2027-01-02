@@ -62,6 +62,7 @@ class ChargingCheckUseCase @Inject constructor(
     data class CarCheck(
         val car: CarData,
         val status: CarStatus,
+        val units: Units?,
         val isCharging: Boolean,
         val dcFinishedPluggedIn: Boolean
     ) {
@@ -133,6 +134,7 @@ class ChargingCheckUseCase @Inject constructor(
         return CarCheck(
             car = car,
             status = status,
+            units = statusUnits,
             isCharging = status.isCharging,
             dcFinishedPluggedIn = dcFinishedPluggedIn
         )

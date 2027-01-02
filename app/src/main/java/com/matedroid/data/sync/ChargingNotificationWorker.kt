@@ -232,7 +232,7 @@ class ChargingNotificationWorker @AssistedInject constructor(
                         if (check.isCharging) {
                             val liveChargeAvailable = teslamateRepository.isCurrentChargeAvailable(check.car.carId)
                             chargingNotificationManager.showChargingNotification(
-                                check.car, check.status, liveChargeAvailable,
+                                check.car, check.status, check.units, liveChargeAvailable,
                                 chronometerBaseMs = check.status.stateSinceEpochMs
                             )
                         }

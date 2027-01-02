@@ -9,6 +9,9 @@ import android.content.Intent
 import com.matedroid.MainActivity
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
@@ -16,12 +19,19 @@ import androidx.core.app.NotificationCompat
 import com.matedroid.R
 import com.matedroid.data.api.models.CarData
 import com.matedroid.data.api.models.CarStatus
+import com.matedroid.data.api.models.Units
 import com.matedroid.domain.model.CarImageResolver
+import com.matedroid.domain.model.UnitFormatter
 import com.matedroid.ui.theme.CarColorPalettes
+import com.matedroid.util.formatDuration
+import com.matedroid.util.formatTime
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.LocalDateTime
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.roundToInt
 
 /**
  * Manager for charging session notifications.
@@ -39,6 +49,12 @@ class ChargingNotificationManager @Inject constructor(
         private const val TAG = "ChargingNotificationManager"
         const val CHANNEL_ID = "charging_session_channel"
         const val NOTIFICATION_ID_BASE = 3000
+
+        /** Side of the square large icon the car is fitted into. */
+        private const val CAR_ICON_SIZE_PX = 256
+
+        /** Pixels fainter than this count as empty margin around the car. */
+        private const val CAR_ICON_MIN_ALPHA = 16
     }
 
     private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE)
@@ -56,13 +72,14 @@ class ChargingNotificationManager @Inject constructor(
     fun showChargingNotification(
         car: CarData,
         status: CarStatus,
+        units: Units?,
         liveChargeAvailable: Boolean = false,
         dcFinishedPluggedIn: Boolean = false,
         chronometerBaseMs: Long? = null
     ) {
         createNotificationChannel()
         val notificationId = NOTIFICATION_ID_BASE + car.carId
-        val notification = buildNotification(car, status, liveChargeAvailable, dcFinishedPluggedIn, chronometerBaseMs)
+        val notification = buildNotification(car, status, units, liveChargeAvailable, dcFinishedPluggedIn, chronometerBaseMs)
         notificationManager.notify(notificationId, notification)
         Log.d(TAG, "Showed charging notification for car ${car.carId}: ${status.batteryLevel}% -> ${status.chargeLimitSoc}%")
     }
@@ -74,51 +91,45 @@ class ChargingNotificationManager @Inject constructor(
     fun buildNotification(
         car: CarData,
         status: CarStatus,
+        units: Units?,
         liveChargeAvailable: Boolean = false,
         dcFinishedPluggedIn: Boolean = false,
         chronometerBaseMs: Long? = null
     ): Notification {
         createNotificationChannel()
 
-        val carName = car.displayName
         val batteryLevel = status.batteryLevel ?: 0
         val chargeLimit = status.chargeLimitSoc ?: 80
-        val chargerPower = status.chargerPower ?: 0
-        val isDcCharging = status.isDcCharging
-        val timeToFullCharge = status.timeToFullCharge
-
-        val title: String
-        val contentText: String
-        val smallIconRes: Int
-        val effectiveLiveCharge: Boolean
-
-        if (dcFinishedPluggedIn) {
-            title = context.getString(R.string.charging_notification_dc_finished_title, carName)
-            contentText = context.getString(R.string.charging_notification_dc_finished_content)
-            smallIconRes = R.drawable.ic_notification_warning
-            effectiveLiveCharge = false // Navigate to main dashboard, not charge screen
-        } else {
-            title = buildTitle(carName, chargerPower, isDcCharging)
-            contentText = buildContentText(
-                batteryLevel = batteryLevel,
-                chargeLimit = chargeLimit,
-                timeToFullCharge = timeToFullCharge
-            )
-            smallIconRes = R.drawable.ic_notification
-            effectiveLiveCharge = liveChargeAvailable
+        val elapsedMinutes = chronometerBaseMs?.let {
+            ((System.currentTimeMillis() - it) / 60_000L).toInt().coerceAtLeast(0)
         }
+
+        val title = if (dcFinishedPluggedIn) {
+            context.getString(
+                R.string.charging_notification_dc_finished_title,
+                "${car.displayName} \u00B7 $batteryLevel%"
+            )
+        } else {
+            buildTitle(car.displayName, batteryLevel, status.chargerPower)
+        }
+        val contentText = buildContentText(status, units, chargeLimit, dcFinishedPluggedIn)
+        val smallIconRes =
+            if (dcFinishedPluggedIn) R.drawable.ic_notification_warning else R.drawable.ic_notification
+        // Once finished, navigate to the main dashboard, not the charge screen
+        val effectiveLiveCharge = liveChargeAvailable && !dcFinishedPluggedIn
 
         return if (Build.VERSION.SDK_INT >= 36) {
             buildProgressStyleNotification(
                 car = car,
                 title = title,
                 contentText = contentText,
+                // Bare duration: in the collapsed view it shares the line with the title
+                elapsedText = elapsedMinutes?.let { formatDuration(context.resources, it) },
+                chipText = buildChipText(batteryLevel, elapsedMinutes),
                 batteryLevel = batteryLevel,
                 chargeLimit = chargeLimit,
                 liveChargeAvailable = effectiveLiveCharge,
-                smallIconRes = smallIconRes,
-                chronometerBaseMs = chronometerBaseMs,
-                dcFinishedPluggedIn = dcFinishedPluggedIn
+                smallIconRes = smallIconRes
             )
         } else {
             buildFallbackNotification(
@@ -151,47 +162,69 @@ class ChargingNotificationManager @Inject constructor(
     }
 
     /**
-     * Build title for the notification (e.g., "Elysa ⚡ 5kW AC").
+     * Build title for the notification (e.g., "Elysa ⚡ 72% · 11 kW").
+     *
+     * The level and power live here because some Android skins show nothing but the title
+     * when the notification is collapsed.
      */
-    private fun buildTitle(
-        carName: String,
-        chargerPower: Int,
-        isDcCharging: Boolean
-    ): String {
-        val chargeType = if (isDcCharging) "DC" else "AC"
-        return "$carName \u26A1 $chargerPower kW $chargeType"
+    private fun buildTitle(carName: String, batteryLevel: Int, chargerPower: Int?): String {
+        val power = chargerPower?.let { " \u00B7 $it kW" }.orEmpty()
+        return "$carName \u26A1 $batteryLevel%$power"
     }
 
     /**
-     * Build content text for the notification.
+     * Text of the status bar chip: battery level and elapsed time (e.g., "72% 25m").
+     * Android recommends at most 7 characters, so the time is a single unit and is not
+     * localized.
+     */
+    private fun buildChipText(batteryLevel: Int, elapsedMinutes: Int?): String = when {
+        elapsedMinutes == null -> "$batteryLevel%"
+        elapsedMinutes < 60 -> "$batteryLevel% ${elapsedMinutes}m"
+        else -> "$batteryLevel% ${elapsedMinutes / 60}h"
+    }
+
+    /**
+     * Build the content text, most relevant line first: collapsed, only that one is visible.
+     * Expanded, ProgressStyle shows two lines at most, so there is no point in adding a third.
      */
     private fun buildContentText(
-        batteryLevel: Int,
+        status: CarStatus,
+        units: Units?,
         chargeLimit: Int,
-        timeToFullCharge: Double?
+        dcFinishedPluggedIn: Boolean
     ): String {
-        val parts = mutableListOf<String>()
-        parts.add("$batteryLevel% \u2192 $chargeLimit%")
-
-        // Add estimated finish time with relative day (e.g., "today at 15:30")
-        timeToFullCharge?.let { hours ->
-            if (hours > 0) {
-                val finishTime = java.util.Calendar.getInstance().apply {
-                    add(java.util.Calendar.MINUTE, (hours * 60).toInt())
-                }
-                val relativeDateTime = android.text.format.DateUtils.getRelativeDateTimeString(
-                    context,
-                    finishTime.timeInMillis,
-                    android.text.format.DateUtils.DAY_IN_MILLIS,
-                    android.text.format.DateUtils.DAY_IN_MILLIS,
-                    0
-                ).toString()
-
-                parts.add("\uD83D\uDD52 $relativeDateTime")
-            }
+        val headline = if (dcFinishedPluggedIn) {
+            context.getString(R.string.charging_notification_dc_finished_content)
+        } else {
+            buildTimeToLimit(status.timeToFullCharge, chargeLimit)
         }
 
-        return parts.joinToString(" \u2022 ")
+        // While DC charging the car reports its idle on-board charger here, not the station
+        val acDetails = status.chargingDetails.takeUnless { status.isDcCharging || dcFinishedPluggedIn }
+        val details = listOfNotNull(
+            (if (status.isDcCharging) "DC" else "AC").takeUnless { dcFinishedPluggedIn },
+            acDetails?.chargerVoltage?.takeIf { it > 0 }?.let { "$it V" },
+            acDetails?.chargerActualCurrent?.takeIf { it > 0 }?.let { "$it A" },
+            status.chargeEnergyAdded?.takeIf { it > 0 }?.let { "+%.1f kWh".format(it) },
+            status.ratedBatteryRangeKm?.let { UnitFormatter.formatDistance(it, units, decimals = 0) }
+        ).joinToString(" \u00B7 ")
+
+        return listOf(headline, details).filter { it.isNotEmpty() }.joinToString("\n")
+    }
+
+    /** "35m to 80% · ready at 15:30", or just the limit when the car gives no estimate. */
+    private fun buildTimeToLimit(timeToFullCharge: Double?, chargeLimit: Int): String {
+        val minutes = timeToFullCharge?.let { (it * 60).roundToInt() }?.takeIf { it > 0 }
+            ?: return "\u2192 $chargeLimit%"
+        val readyAt = LocalDateTime.now()
+            .plusMinutes(minutes.toLong())
+            .formatTime(Locale.getDefault(), android.text.format.DateFormat.is24HourFormat(context))
+        return context.getString(
+            R.string.charging_notification_time_to_limit,
+            formatDuration(context.resources, minutes),
+            chargeLimit,
+            readyAt
+        )
     }
 
     /**
@@ -203,12 +236,12 @@ class ChargingNotificationManager @Inject constructor(
         car: CarData,
         title: String,
         contentText: String,
+        elapsedText: String?,
+        chipText: String,
         batteryLevel: Int,
         chargeLimit: Int,
         liveChargeAvailable: Boolean,
-        smallIconRes: Int = R.drawable.ic_notification,
-        chronometerBaseMs: Long? = null,
-        dcFinishedPluggedIn: Boolean = false
+        smallIconRes: Int = R.drawable.ic_notification
     ): Notification {
         // Get car palette accent color
         val palette = CarColorPalettes.forExteriorColor(
@@ -246,6 +279,10 @@ class ChargingNotificationManager @Inject constructor(
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(contentText)
+            .setSubText(elapsedText)
+            .setShortCriticalText(chipText)
+            // No chronometer: some Android skins appear to show it in place of the content text
+            .setShowWhen(false)
             .setSmallIcon(smallIconRes)
             .setProgress(100, soc, false)
             .setStyle(progressStyle)
@@ -253,13 +290,6 @@ class ChargingNotificationManager @Inject constructor(
             .setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(createContentIntent(car.carId, liveChargeAvailable))
-
-        // Show live elapsed timer in the status bar
-        if (chronometerBaseMs != null) {
-            builder.setUsesChronometer(true)
-            builder.setShowWhen(true)
-            builder.setWhen(chronometerBaseMs)
-        }
 
         // Add car image as large icon if available
         carBitmap?.let { bitmap ->
@@ -287,6 +317,7 @@ class ChargingNotificationManager @Inject constructor(
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(contentText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
             .setSmallIcon(smallIconRes)
             .setProgress(100, batteryLevel, false)
             .setOngoing(false)  // Dismissable on older Android
@@ -343,11 +374,51 @@ class ChargingNotificationManager @Inject constructor(
 
             carImageCache[assetPath] ?: context.assets.open(assetPath).use { inputStream ->
                 BitmapFactory.decodeStream(inputStream)
-            }?.also { carImageCache[assetPath] = it }
+            }?.let(::fitIntoSquare)?.also { carImageCache[assetPath] = it }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to load car image", e)
             null
         }
+    }
+
+    /**
+     * Trim the transparent margins around the car and center it in a square.
+     * The source images are 16:9, and Android skins that expect a square large icon would
+     * otherwise crop off the front and the back of the car.
+     */
+    private fun fitIntoSquare(source: Bitmap): Bitmap {
+        val bounds = opaqueBounds(source)
+        val scale = CAR_ICON_SIZE_PX.toFloat() / maxOf(bounds.width(), bounds.height())
+        val width = (bounds.width() * scale).roundToInt()
+        val height = (bounds.height() * scale).roundToInt()
+        val left = (CAR_ICON_SIZE_PX - width) / 2
+        val top = (CAR_ICON_SIZE_PX - height) / 2
+
+        val square = Bitmap.createBitmap(CAR_ICON_SIZE_PX, CAR_ICON_SIZE_PX, Bitmap.Config.ARGB_8888)
+        Canvas(square).drawBitmap(
+            source,
+            bounds,
+            Rect(left, top, left + width, top + height),
+            Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+        )
+        return square
+    }
+
+    /** Smallest rectangle holding every visible pixel; the whole image if there is none. */
+    private fun opaqueBounds(bitmap: Bitmap): Rect {
+        val width = bitmap.width
+        val pixels = IntArray(width * bitmap.height)
+        bitmap.getPixels(pixels, 0, width, 0, 0, width, bitmap.height)
+
+        val bounds = Rect()
+        pixels.forEachIndexed { index, pixel ->
+            if (pixel ushr 24 >= CAR_ICON_MIN_ALPHA) {
+                val x = index % width
+                val y = index / width
+                bounds.union(Rect(x, y, x + 1, y + 1))
+            }
+        }
+        return if (bounds.isEmpty) Rect(0, 0, width, bitmap.height) else bounds
     }
 
     /**
