@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **The charging notification says more** — collapsed, it now shows the battery level and the charging power next to the car's name; expanded, it adds the time left to the charge limit and when it will be ready, the voltage and current on AC, the energy added and the range. On Android 16+ the status bar chip carries the battery level together with the time left to the charge limit. Once a DC charge is over, the level, the energy added and how long ago it finished stay visible until you unplug.
+
 ### Fixed
+- **The car was cut off in the charging notification** — phones that show a square picture trimmed its front and back. The whole car now fits.
+- **The exclamation mark in the "charge complete" notification icon was missing its dot.**
 - **Charge details stopped syncing when a drive had no data** — a drive Teslamate keeps without any recorded positions failed to sync every time, and since charges only synced after every drive had, no charge detail came in after that. Charges added since then were shown as AC in trips, and road trips through DC chargers weren't detected. Such drives are now recorded as empty and the charge sync runs regardless, so the backlog catches up on the next sync. Until a charge is synced, the trip screens now guess AC or DC from its average power, the way the charges list already does.
 
 ## [1.12.0] - 2026-10-08

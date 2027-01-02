@@ -233,11 +233,12 @@ class ChargingMonitorService : Service() {
         notification: Notification,
         car: com.matedroid.data.api.models.CarData,
         status: com.matedroid.data.api.models.CarStatus,
+        units: com.matedroid.data.api.models.Units?,
         liveChargeAvailable: Boolean
     ) {
         if (!postForeground(notificationId, notification)) {
             chargingNotificationManager.showChargingNotification(
-                car, status, liveChargeAvailable,
+                car, status, units, liveChargeAvailable,
                 chronometerBaseMs = status.stateSinceEpochMs
             )
         }
@@ -277,10 +278,10 @@ class ChargingMonitorService : Service() {
 
                         val liveChargeAvailable = teslamateRepository.isCurrentChargeAvailable(car.carId)
                         val notification = chargingNotificationManager.buildNotification(
-                            car, status, liveChargeAvailable,
+                            car, status, check.units, liveChargeAvailable,
                             chronometerBaseMs = status.stateSinceEpochMs
                         )
-                        updateForegroundNotification(notificationId, notification, car, status, liveChargeAvailable)
+                        updateForegroundNotification(notificationId, notification, car, status, check.units, liveChargeAvailable)
                     }
 
                     check.dcFinishedPluggedIn -> {
@@ -290,11 +291,11 @@ class ChargingMonitorService : Service() {
                         Log.d(TAG, "Car ${car.carId} DC charge finished but still plugged in")
 
                         val notification = chargingNotificationManager.buildNotification(
-                            car, status,
+                            car, status, check.units,
                             dcFinishedPluggedIn = true,
                             chronometerBaseMs = status.stateSinceEpochMs
                         )
-                        updateForegroundNotification(notificationId, notification, car, status, liveChargeAvailable = false)
+                        updateForegroundNotification(notificationId, notification, car, status, check.units, liveChargeAvailable = false)
                     }
 
                     else -> {

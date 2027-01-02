@@ -99,6 +99,8 @@ Settings is a **category list → detail page** structure (the pattern Android a
 
 Notification id bases are spaced a thousand apart and offset by car id: charging `3000 + carId`, sentry `4000 + carId`, navigation `5000 + carId`.
 
+The charging notification is a `ProgressStyle` Live Update on Android 16+ and a `BigTextStyle` one below. `ProgressStyle` shows two lines of text at most, so the content text is exactly that: time to the limit first (the only line visible collapsed), then the electrical figures. Level and power sit in the title, and there is no chronometer, because some Android skins appear to show only the title and the timer. The elapsed time goes in the sub-text. The status bar chip (`setShortCriticalText`, about 7 characters) has the level and the time left to the limit. The large icon is the car trimmed and centred in a square, since some skins crop anything wider.
+
 The navigation notification is driven from `ChargingCheckUseCase`, the check both the background worker and the foreground monitor service run, so it works the same whichever of the two happens to be polling. A null `CarStatus.activeRoute` cancels it, which is what clears it on arrival.
 
 Its map is stitched from OpenStreetMap raster tiles by `StaticMapRenderer`, framed by the pure geometry in `SlippyMap` (unit-tested in `SlippyMapTest`). Two things keep that polite to the public tile server: the tile client has its own OkHttp disk cache (`NetworkModule.provideMapTileClient`), and the picture is only redrawn when the frame has actually shifted and at most once a minute, however often the status is polled.

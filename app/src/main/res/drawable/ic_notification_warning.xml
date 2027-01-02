@@ -24,8 +24,5 @@
       android:strokeLineCap="round"/>
   <path
       android:fillColor="#FFFFFF"
-      android:pathData="M870,824 a1,1,0,1,0,0.01,0 z"
-      android:strokeWidth="80"
-      android:strokeColor="#FFFFFF"
-      android:strokeLineCap="round"/>
+      android:pathData="M825,824 a45,45 0 1,0 90,0 a45,45 0 1,0 -90,0 z"/>
 </vector>
