@@ -665,7 +665,7 @@ class SyncRepository @Inject constructor(
 
 // Extension functions to convert API models to database entities
 
-private fun DriveData.toDriveSummary(carId: Int): DriveSummary {
+internal fun DriveData.toDriveSummary(carId: Int): DriveSummary {
     return DriveSummary(
         driveId = driveId,
         carId = carId,

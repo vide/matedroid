@@ -22,6 +22,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.DirectionsCar
 import com.matedroid.ui.icons.CustomIcons
 import androidx.compose.material.icons.filled.Speed
@@ -95,9 +96,11 @@ fun DrivesScreen(
     exteriorColor: String? = null,
     onNavigateBack: () -> Unit,
     onNavigateToDriveDetail: (driveId: Int) -> Unit,
+    onShare: (driveIds: List<Int>) -> Unit = {},
     viewModel: DrivesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val mapState by viewModel.mapState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val isDarkTheme = isSystemInDarkTheme()
     val palette = CarColorPalettes.forExteriorColor(exteriorColor, isDarkTheme)
@@ -139,6 +142,16 @@ fun DrivesScreen(
                         )
                     }
                 },
+                actions = {
+                    if (uiState.drives.isNotEmpty() && !uiState.isFilterLoading) {
+                        IconButton(onClick = { onShare(uiState.drives.map { it.driveId }) }) {
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = stringResource(R.string.share_image_title)
+                            )
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
@@ -161,6 +174,7 @@ fun DrivesScreen(
                     chartData = uiState.chartData,
                     chartGranularity = uiState.chartGranularity,
                     summary = uiState.summary,
+                    mapState = mapState,
                     selectedDateFilter = uiState.dateFilter,
                     selectedDistanceFilter = uiState.distanceFilter,
                     customStartDate = uiState.customStartDate,
@@ -172,6 +186,7 @@ fun DrivesScreen(
                     onDateFilterSelected = { viewModel.setDateFilter(it) },
                     onCustomRangeSelected = { start, end -> viewModel.setCustomDateRange(start, end) },
                     onDistanceFilterSelected = { viewModel.setDistanceFilter(it) },
+                    onMapShown = { viewModel.onMapShown() },
                     onDriveClick = onNavigateToDriveDetail
                 )
             }
@@ -186,6 +201,7 @@ private fun DrivesContent(
     chartData: List<DriveChartData>,
     chartGranularity: ChartGranularity,
     summary: DrivesSummary,
+    mapState: DrivesMapUiState,
     selectedDateFilter: DateFilter,
     selectedDistanceFilter: DriveDistanceFilter,
     customStartDate: LocalDate?,
@@ -197,11 +213,14 @@ private fun DrivesContent(
     onDateFilterSelected: (DateFilter) -> Unit,
     onCustomRangeSelected: (LocalDate, LocalDate) -> Unit,
     onDistanceFilterSelected: (DriveDistanceFilter) -> Unit,
+    onMapShown: () -> Unit,
     onDriveClick: (driveId: Int) -> Unit
 ) {
     // Header items in this LazyColumn, in render order: date chips, distance chips,
-    // summary, charts (conditional), history header. Adjust if items are added.
-    val headerCount = 4 + (if (chartData.isNotEmpty()) 1 else 0)
+    // summary, map (conditional), charts (conditional), history header. Adjust if items are added.
+    val headerCount = 4 +
+        (if (drives.isNotEmpty()) 1 else 0) +
+        (if (chartData.isNotEmpty()) 1 else 0)
 
     Box(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
@@ -232,6 +251,12 @@ private fun DrivesContent(
 
         item {
             SummaryCard(summary = summary, units = units, palette = palette)
+        }
+
+        if (drives.isNotEmpty()) {
+            item(contentType = "map") {
+                DrivesMapCard(state = mapState, palette = palette, onShown = onMapShown)
+            }
         }
 
         // Drives charts (daily/weekly/monthly based on date range) - swipeable

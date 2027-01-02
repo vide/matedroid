@@ -406,6 +406,12 @@
     <!-- Section title for drive history list -->
     <string name="drive_history">Cronologia tragitti</string>
 
+    <!-- Label over the map of all drives when only some are drawn. %1$d is how many are on the map, %2$d the total -->
+    <string name="drives_map_partial">%1$d di %2$d tragitti</string>
+
+    <!-- Shown instead of the map of all drives when none of them has a recorded or downloadable route -->
+    <string name="drives_map_empty">Nessun percorso GPS disponibile per questi tragitti</string>
+
     <!-- Empty state when no drives match filters -->
     <string name="no_drives_found">Nessun tragitto trovato per il periodo selezionato</string>
 
@@ -1478,4 +1484,74 @@
 
     <string name="trips_awaiting_title">In attesa dei tragitti</string>
     <string name="trips_awaiting_body">I viaggi ci sono, ma i tragitti di cui sono fatti si stanno ancora scaricando. Compariranno man mano che la sincronizzazione procede.</string>
+
+    <!-- Share image -->
+    <!-- Title of the screen that makes a picture to share, and label of the button opening it -->
+    <string name="share_image_title">Condividi immagine</string>
+    <!-- Button opening Android's share sheet with the picture -->
+    <string name="share_button">Condividi</string>
+    <!-- Section: shape of the picture (4:5, 1:1…) -->
+    <string name="share_format">Formato</string>
+    <!-- Section: what the picture shows -->
+    <string name="share_data">Dati da mostrare</string>
+    <!-- Switch that cuts the ends off the routes for privacy -->
+    <string name="share_hide_ends">Nascondi inizio e fine dei percorsi</string>
+    <!-- Explains the switch above -->
+    <string name="share_hide_ends_summary">Omette i primi e gli ultimi 500 m di ogni percorso, così nessuno può capire dove abiti.</string>
+    <!-- Progress while routes download. %1$d = done, %2$d = total -->
+    <string name="share_loading_routes">Scaricamento percorsi: %1$d di %2$d</string>
+    <!-- Shown on a yearly summary when the car is unknown -->
+    <string name="share_car_missing">Manca l\'immagine dell\'auto perché il server non ha risposto. Riprova quando sarà raggiungibile.</string>
+    <!-- Shown when a drive is too short to hide its ends -->
+    <string name="share_route_hidden">Questo percorso è troppo breve per nasconderne gli estremi, quindi non viene disegnato.</string>
+    <!-- Shown when the drives to share cannot be found -->
+    <string name="share_empty">Impossibile caricare questi percorsi.</string>
+    <!-- Shown when the picture could not be saved -->
+    <string name="share_failed">Impossibile creare l\'immagine.</string>
+    <!-- Accessibility: describes the preview -->
+    <string name="share_preview">Anteprima dell\'immagine</string>
+    <!-- Title printed on the picture when places are hidden -->
+    <string name="share_title_drive">Il mio percorso</string>
+    <!-- Title printed on the picture of a road trip when places are hidden -->
+    <string name="share_title_trip">Il mio viaggio</string>
+    <!-- Title printed on the picture of the drives listed with the current filters -->
+    <string name="share_title_filtered">I miei percorsi</string>
+    <!-- Title printed on the picture with the totals and records of one year. %1$s is the year -->
+    <string name="share_title_stats_year">Le mie statistiche del %1$s</string>
+    <!-- Title printed on the picture with the totals and records of all time -->
+    <string name="share_title_stats">Le mie statistiche</string>
+    <!-- Shown when no more figures fit in the picture. %1$d is how many fit -->
+    <string name="share_full">L\'immagine contiene al massimo %1$d dati. Disattivane uno per aggiungerne un altro.</string>
+    <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
+    <string name="share_item_distance">Distanza</string>
+    <string name="share_item_drives">Percorsi</string>
+    <string name="share_item_duration">Tempo di guida</string>
+    <!-- Driving time of a day or more. %1$,d = hours -->
+    <string name="share_hours">%1$,d h</string>
+    <string name="share_item_efficiency">Consumo</string>
+    <string name="share_item_energy">Energia usata</string>
+    <string name="share_item_dc_charges">Ricariche rapide</string>
+    <string name="share_item_countries">Paesi</string>
+    <string name="share_item_battery">Batteria</string>
+    <string name="share_item_top_speed">Velocità massima</string>
+    <string name="share_item_cost">Costo di ricarica</string>
+    <!-- %1$s = distance unit, km or mi -->
+    <string name="share_item_cost_per_100">Costo per 100 %1$s</string>
+    <string name="share_item_cost_per_kwh">Costo per kWh</string>
+    <!-- Captions for records, read on the picture without any context. Keep them short -->
+    <string name="share_record_most_efficient">Tragitto più efficiente</string>
+    <string name="share_record_biggest_gain">Maggior aumento di batteria</string>
+    <string name="share_record_biggest_drain">Maggior calo di batteria</string>
+    <string name="share_record_most_expensive">Ricarica più costosa</string>
+    <string name="share_record_priciest_kwh">kWh più caro</string>
+    <string name="share_item_dates">Date</string>
+    <string name="share_item_places">Luoghi</string>
+    <string name="share_item_car">Auto</string>
+    <!-- Prints the name MateDroid on the picture -->
+    <string name="share_item_app_name">Nome MateDroid</string>
+    <!-- Shown when some routes are missing from the picture. %d = how many -->
+    <plurals name="share_routes_failed">
+        <item quantity="one">Impossibile scaricare %d percorso.</item>
+        <item quantity="other">Impossibile scaricare %d percorsi.</item>
+    </plurals>
 </resources>

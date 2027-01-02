@@ -1,5 +1,6 @@
 package com.matedroid.ui.screens.stats
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +48,7 @@ import com.matedroid.domain.model.MaxDistanceBetweenChargesRecord
 import com.matedroid.domain.model.QuickStats
 import com.matedroid.domain.model.UnitFormatter
 import com.matedroid.domain.model.YearFilter
+import com.matedroid.domain.share.ShareItem
 import com.matedroid.ui.screens.trips.extractCity
 import com.matedroid.ui.theme.CarColorPalette
 import com.matedroid.util.formatMedium
@@ -65,6 +68,8 @@ internal enum class HeadlineTrophy { TOP_SPEED, MOST_DISTANCE_DAY, BIGGEST_CHARG
 
 /** One record, fully resolved to display strings. */
 internal data class RecordRow(
+    /** The switch for this record in the share image. */
+    val item: ShareItem,
     val category: RecordCategory,
     val dateline: String,
     val title: String,
@@ -78,8 +83,7 @@ internal data class RecordRow(
 
 /**
  * Build every record row for the current stats — the single place records are built, for
- * both the headline cards and the shelves. All string resources are resolved up front
- * because the row list itself is a pure derivation computed inside [remember].
+ * the headline cards, the shelves and the share image.
  */
 @Composable
 internal fun rememberRecordRows(
@@ -95,263 +99,286 @@ internal fun rememberRecordRows(
     onRangeRecordClick: (MaxDistanceBetweenChargesRecord) -> Unit,
     onGapRecordClick: (Double, String, String, String) -> Unit // gapDays, fromDate, toDate, title
 ): List<RecordRow> {
-    val labelLongestDrive = stringResource(R.string.record_longest_drive)
-    val labelTopSpeed = stringResource(R.string.record_top_speed)
-    val labelMostEfficient = stringResource(R.string.record_most_efficient)
-    val labelLongestStreak = stringResource(R.string.record_longest_streak)
-    val labelBusiestDay = stringResource(R.string.record_busiest_day)
-    val labelCountriesVisited = stringResource(R.string.record_countries_visited)
-    val labelBiggestGain = stringResource(R.string.record_biggest_gain)
-    val labelBiggestDrain = stringResource(R.string.record_biggest_drain)
-    val labelBiggestCharge = stringResource(R.string.record_biggest_charge)
-    val labelPeakPower = stringResource(R.string.record_peak_power)
-    val labelMostExpensive = stringResource(R.string.record_most_expensive)
-    val labelPriciestKwh = stringResource(
+    val context = LocalContext.current
+    return remember(quickStats, deepStats, units, currencySymbol, yearFilter) {
+        buildRecordRows(
+            context, quickStats, deepStats, units, currencySymbol, yearFilter,
+            onDriveClick, onChargeClick, onDayClick, onCountriesVisitedClick,
+            onRangeRecordClick, onGapRecordClick
+        )
+    }
+}
+
+internal fun buildRecordRows(
+    context: Context,
+    quickStats: QuickStats,
+    deepStats: DeepStats?,
+    units: Units?,
+    currencySymbol: String,
+    yearFilter: YearFilter,
+    onDriveClick: (Int) -> Unit = {},
+    onChargeClick: (Int) -> Unit = {},
+    onDayClick: (String) -> Unit = {},
+    onCountriesVisitedClick: () -> Unit = {},
+    onRangeRecordClick: (MaxDistanceBetweenChargesRecord) -> Unit = {},
+    onGapRecordClick: (Double, String, String, String) -> Unit = { _, _, _, _ -> } // gapDays, fromDate, toDate, title
+): List<RecordRow> {
+    val labelLongestDrive = context.getString(R.string.record_longest_drive)
+    val labelTopSpeed = context.getString(R.string.record_top_speed)
+    val labelMostEfficient = context.getString(R.string.record_most_efficient)
+    val labelLongestStreak = context.getString(R.string.record_longest_streak)
+    val labelBusiestDay = context.getString(R.string.record_busiest_day)
+    val labelCountriesVisited = context.getString(R.string.record_countries_visited)
+    val labelBiggestGain = context.getString(R.string.record_biggest_gain)
+    val labelBiggestDrain = context.getString(R.string.record_biggest_drain)
+    val labelBiggestCharge = context.getString(R.string.record_biggest_charge)
+    val labelPeakPower = context.getString(R.string.record_peak_power)
+    val labelMostExpensive = context.getString(R.string.record_most_expensive)
+    val labelPriciestKwh = context.getString(
         if (CostPerKwhBasis.current == CostPerKwhBasis.ENERGY_USED) {
             R.string.record_priciest_kwh_used
         } else {
             R.string.record_priciest_kwh_added
         }
     )
-    val labelHighestPoint = stringResource(R.string.record_highest_point)
-    val labelMostClimbing = stringResource(R.string.record_most_climbing)
-    val labelHottestDrive = stringResource(R.string.record_hottest_drive)
-    val labelColdestDrive = stringResource(R.string.record_coldest_drive)
-    val labelHottestCharge = stringResource(R.string.record_hottest_charge)
-    val labelColdestCharge = stringResource(R.string.record_coldest_charge)
-    val labelHottestCabin = stringResource(R.string.record_hottest_cabin)
-    val labelColdestCabin = stringResource(R.string.record_coldest_cabin)
-    val labelLongestRange = stringResource(R.string.record_longest_range)
-    val labelNoCharging = stringResource(R.string.record_longest_no_charging)
-    val labelNoDriving = stringResource(R.string.record_longest_no_driving)
-    val labelMostDistanceDay = stringResource(R.string.record_most_distance_day)
-    val gapTypeCharging = stringResource(R.string.gap_type_charging)
-    val gapTypeDriving = stringResource(R.string.gap_type_driving)
-    val valueNotAvailable = stringResource(R.string.value_not_available)
-    val unitDays = stringResource(R.string.record_unit_days)
-    val unitDrives = stringResource(R.string.record_unit_drives)
-    val unitCountries = deepStats?.countriesVisitedCount?.let { pluralStringResource(R.plurals.record_unit_countries, it) }
+    val labelHighestPoint = context.getString(R.string.record_highest_point)
+    val labelMostClimbing = context.getString(R.string.record_most_climbing)
+    val labelHottestDrive = context.getString(R.string.record_hottest_drive)
+    val labelColdestDrive = context.getString(R.string.record_coldest_drive)
+    val labelHottestCharge = context.getString(R.string.record_hottest_charge)
+    val labelColdestCharge = context.getString(R.string.record_coldest_charge)
+    val labelHottestCabin = context.getString(R.string.record_hottest_cabin)
+    val labelColdestCabin = context.getString(R.string.record_coldest_cabin)
+    val labelLongestRange = context.getString(R.string.record_longest_range)
+    val labelNoCharging = context.getString(R.string.record_longest_no_charging)
+    val labelNoDriving = context.getString(R.string.record_longest_no_driving)
+    val labelMostDistanceDay = context.getString(R.string.record_most_distance_day)
+    val gapTypeCharging = context.getString(R.string.gap_type_charging)
+    val gapTypeDriving = context.getString(R.string.gap_type_driving)
+    val valueNotAvailable = context.getString(R.string.value_not_available)
+    val unitDays = context.getString(R.string.record_unit_days)
+    val unitDrives = context.getString(R.string.record_unit_drives)
+    val unitCountries = deepStats?.countriesVisitedCount?.let { context.resources.getQuantityString(R.plurals.record_unit_countries, it) }
     // Records that have no date of their own (countries, cabin temperatures) are datelined
     // with the period they cover.
-    val allTimeLabel = stringResource(R.string.filter_all_time)
+    val allTimeLabel = context.getString(R.string.filter_all_time)
 
-    return remember(quickStats, deepStats, units, currencySymbol, yearFilter) {
-        val locale = Locale.getDefault()
-        val periodLabel = when (yearFilter) {
-            is YearFilter.AllTime -> allTimeLabel.uppercase(locale)
-            is YearFilter.Year -> yearFilter.year.toString()
-        }
-        fun dateline(date: String?): String =
-            toLocalDate(date)?.formatMedium(locale)?.uppercase(locale) ?: periodLabel
-        fun rangeDateline(from: String, to: String): String {
-            val start = toLocalDate(from)
-            val end = toLocalDate(to) ?: return dateline(from)
-            if (start == null) return dateline(to)
-            val startText = if (start.year == end.year) start.formatMediumNoYear(locale) else start.formatMedium(locale)
-            return "$startText – ${end.formatMedium(locale)}".uppercase(locale)
-        }
-        fun split(formatted: String) = UnitFormatter.splitValueUnit(formatted)
-        fun route(drive: DriveSummary): String? {
-            if (drive.startAddress.isBlank() && drive.endAddress.isBlank()) return null
-            return "${extractCity(drive.startAddress)} → ${extractCity(drive.endAddress)}"
-        }
-        fun place(address: String): String? = address.takeIf { it.isNotBlank() }?.let { extractCity(it) }
+    val locale = Locale.getDefault()
+    val periodLabel = when (yearFilter) {
+        is YearFilter.AllTime -> allTimeLabel.uppercase(locale)
+        is YearFilter.Year -> yearFilter.year.toString()
+    }
+    fun dateline(date: String?): String =
+        toLocalDate(date)?.formatMedium(locale)?.uppercase(locale) ?: periodLabel
+    fun rangeDateline(from: String, to: String): String {
+        val start = toLocalDate(from)
+        val end = toLocalDate(to) ?: return dateline(from)
+        if (start == null) return dateline(to)
+        val startText = if (start.year == end.year) start.formatMediumNoYear(locale) else start.formatMedium(locale)
+        return "$startText – ${end.formatMedium(locale)}".uppercase(locale)
+    }
+    fun split(formatted: String) = UnitFormatter.splitValueUnit(formatted)
+    fun route(drive: DriveSummary): String? {
+        if (drive.startAddress.isBlank() && drive.endAddress.isBlank()) return null
+        return "${extractCity(drive.startAddress)} → ${extractCity(drive.endAddress)}"
+    }
+    fun place(address: String): String? = address.takeIf { it.isNotBlank() }?.let { extractCity(it) }
 
-        val rows = mutableListOf<RecordRow>()
-        fun add(
-            category: RecordCategory,
-            dateline: String,
-            title: String,
-            hero: Pair<String, String>,
-            detail: String? = null,
-            headline: HeadlineTrophy? = null,
-            onClick: (() -> Unit)?
-        ) {
-            rows += RecordRow(
-                category, dateline, title, hero.first, hero.second,
-                detail?.uppercase(locale), onClick, headline
-            )
-        }
+    val rows = mutableListOf<RecordRow>()
+    fun add(
+        item: ShareItem,
+        category: RecordCategory,
+        dateline: String,
+        title: String,
+        hero: Pair<String, String>,
+        detail: String? = null,
+        headline: HeadlineTrophy? = null,
+        onClick: (() -> Unit)?
+    ) {
+        rows += RecordRow(
+            item, category, dateline, title, hero.first, hero.second,
+            detail?.uppercase(locale), onClick, headline
+        )
+    }
 
-        // ===== Drives =====
-        val drives = RecordCategory.DRIVES
-        quickStats.longestDrive?.let { drive ->
-            add(
-                drives, dateline(drive.startDate), labelLongestDrive,
-                split(UnitFormatter.formatDistance(drive.distance, units)),
-                route(drive)
-            ) { onDriveClick(drive.driveId) }
-        }
-        quickStats.fastestDrive?.let { drive ->
-            add(
-                drives, dateline(drive.startDate), labelTopSpeed,
-                split(UnitFormatter.formatSpeed(drive.speedMax.toDouble(), units)),
-                route(drive), HeadlineTrophy.TOP_SPEED
-            ) { onDriveClick(drive.driveId) }
-        }
-        quickStats.mostEfficientDrive?.let { drive ->
-            add(
-                drives, dateline(drive.startDate), labelMostEfficient,
-                split(UnitFormatter.formatEfficiency(drive.efficiency ?: 0.0, units, 0)),
-                route(drive)
-            ) { onDriveClick(drive.driveId) }
-        }
-        quickStats.longestDrivingStreak?.let { streak ->
-            add(
-                drives, rangeDateline(streak.startDate, streak.endDate), labelLongestStreak,
-                streak.streakDays.toString() to unitDays,
-                onClick = null
-            )
-        }
-        quickStats.busiestDay?.let { day ->
-            add(
-                drives, dateline(day.day), labelBusiestDay,
-                day.count.toString() to unitDrives
-            ) { onDayClick(day.day) }
-        }
-        deepStats?.countriesVisitedCount?.let { count ->
-            add(
-                drives, periodLabel, labelCountriesVisited,
-                count.toString() to (unitCountries ?: "")
-            ) { onCountriesVisitedClick() }
-        }
+    // ===== Drives =====
+    val drives = RecordCategory.DRIVES
+    quickStats.longestDrive?.let { drive ->
+        add(
+            ShareItem.LONGEST_DRIVE, drives, dateline(drive.startDate), labelLongestDrive,
+            split(UnitFormatter.formatDistance(drive.distance, units)),
+            route(drive)
+        ) { onDriveClick(drive.driveId) }
+    }
+    quickStats.fastestDrive?.let { drive ->
+        add(
+            ShareItem.TOP_SPEED, drives, dateline(drive.startDate), labelTopSpeed,
+            split(UnitFormatter.formatSpeed(drive.speedMax.toDouble(), units)),
+            route(drive), HeadlineTrophy.TOP_SPEED
+        ) { onDriveClick(drive.driveId) }
+    }
+    quickStats.mostEfficientDrive?.let { drive ->
+        add(
+            ShareItem.MOST_EFFICIENT, drives, dateline(drive.startDate), labelMostEfficient,
+            split(UnitFormatter.formatEfficiency(drive.efficiency ?: 0.0, units, 0)),
+            route(drive)
+        ) { onDriveClick(drive.driveId) }
+    }
+    quickStats.longestDrivingStreak?.let { streak ->
+        add(
+            ShareItem.LONGEST_STREAK, drives, rangeDateline(streak.startDate, streak.endDate), labelLongestStreak,
+            streak.streakDays.toString() to unitDays,
+            onClick = null
+        )
+    }
+    quickStats.busiestDay?.let { day ->
+        add(
+            ShareItem.BUSIEST_DAY, drives, dateline(day.day), labelBusiestDay,
+            day.count.toString() to unitDrives
+        ) { onDayClick(day.day) }
+    }
+    deepStats?.countriesVisitedCount?.let { count ->
+        add(
+            ShareItem.COUNTRIES, drives, periodLabel, labelCountriesVisited,
+            count.toString() to (unitCountries ?: "")
+        ) { onCountriesVisitedClick() }
+    }
 
-        // ===== Battery =====
-        val battery = RecordCategory.BATTERY
-        quickStats.biggestBatteryGainCharge?.let { record ->
+    // ===== Battery =====
+    val battery = RecordCategory.BATTERY
+    quickStats.biggestBatteryGainCharge?.let { record ->
+        add(
+            ShareItem.BIGGEST_GAIN, battery, dateline(record.date), labelBiggestGain,
+            "+${record.percentChange}" to "%",
+            "${record.startLevel}→${record.endLevel}%"
+        ) { onChargeClick(record.recordId) }
+    }
+    quickStats.biggestBatteryDrainDrive?.let { record ->
+        add(
+            ShareItem.BIGGEST_DRAIN, battery, dateline(record.date), labelBiggestDrain,
+            "-${record.percentChange}" to "%",
+            "${record.startLevel}→${record.endLevel}%"
+        ) { onDriveClick(record.recordId) }
+    }
+    quickStats.biggestCharge?.let { charge ->
+        add(
+            ShareItem.BIGGEST_CHARGE, battery, dateline(charge.startDate), labelBiggestCharge,
+            "%.1f".format(charge.energyAdded) to "kWh",
+            place(charge.address), HeadlineTrophy.BIGGEST_CHARGE
+        ) { onChargeClick(charge.chargeId) }
+    }
+    deepStats?.chargeWithMaxPower?.let { record ->
+        add(
+            ShareItem.PEAK_POWER, battery, dateline(record.date), labelPeakPower,
+            record.powerKw.toString() to "kW"
+        ) { onChargeClick(record.chargeId) }
+    }
+    quickStats.mostExpensiveCharge?.let { charge ->
+        charge.cost?.let { cost ->
             add(
-                battery, dateline(record.date), labelBiggestGain,
-                "+${record.percentChange}" to "%",
-                "${record.startLevel}→${record.endLevel}%"
-            ) { onChargeClick(record.recordId) }
-        }
-        quickStats.biggestBatteryDrainDrive?.let { record ->
-            add(
-                battery, dateline(record.date), labelBiggestDrain,
-                "-${record.percentChange}" to "%",
-                "${record.startLevel}→${record.endLevel}%"
-            ) { onDriveClick(record.recordId) }
-        }
-        quickStats.biggestCharge?.let { charge ->
-            add(
-                battery, dateline(charge.startDate), labelBiggestCharge,
-                "%.1f".format(charge.energyAdded) to "kWh",
-                place(charge.address), HeadlineTrophy.BIGGEST_CHARGE
+                ShareItem.MOST_EXPENSIVE, battery, dateline(charge.startDate), labelMostExpensive,
+                split(UnitFormatter.formatCost(cost, currencySymbol)),
+                place(charge.address)
             ) { onChargeClick(charge.chargeId) }
         }
-        deepStats?.chargeWithMaxPower?.let { record ->
-            add(
-                battery, dateline(record.date), labelPeakPower,
-                record.powerKw.toString() to "kW"
-            ) { onChargeClick(record.chargeId) }
-        }
-        quickStats.mostExpensiveCharge?.let { charge ->
-            charge.cost?.let { cost ->
+    }
+    quickStats.mostExpensivePerKwhCharge?.let { charge ->
+        charge.cost?.let { cost ->
+            val energyBasis = CostPerKwhBasis.energyFor(charge.energyAdded, charge.energyUsed)
+            if (energyBasis > 0) {
+                val price = split(UnitFormatter.formatCost(cost / energyBasis, currencySymbol, perKwh = true))
                 add(
-                    battery, dateline(charge.startDate), labelMostExpensive,
-                    split(UnitFormatter.formatCost(cost, currencySymbol)),
+                    ShareItem.PRICIEST_KWH, battery, dateline(charge.startDate), labelPriciestKwh,
+                    price.first to "${price.second}/kWh",
                     place(charge.address)
                 ) { onChargeClick(charge.chargeId) }
             }
         }
-        quickStats.mostExpensivePerKwhCharge?.let { charge ->
-            charge.cost?.let { cost ->
-                val energyBasis = CostPerKwhBasis.energyFor(charge.energyAdded, charge.energyUsed)
-                if (energyBasis > 0) {
-                    val price = split(UnitFormatter.formatCost(cost / energyBasis, currencySymbol, perKwh = true))
-                    add(
-                        battery, dateline(charge.startDate), labelPriciestKwh,
-                        price.first to "${price.second}/kWh",
-                        place(charge.address)
-                    ) { onChargeClick(charge.chargeId) }
-                }
-            }
-        }
-
-        // ===== Weather & Altitude =====
-        val weather = RecordCategory.WEATHER
-        deepStats?.driveWithMaxElevation?.let { record ->
-            add(
-                weather, dateline(record.date), labelHighestPoint,
-                split(UnitFormatter.formatElevation(record.elevationM, units))
-            ) { onDriveClick(record.driveId) }
-        }
-        deepStats?.driveWithMostClimbing?.let { record ->
-            val hero = record.elevationGainM
-                ?.let { split(UnitFormatter.formatElevation(it, units)).let { (v, u) -> "+$v" to u } }
-                ?: (valueNotAvailable to "")
-            add(weather, dateline(record.date), labelMostClimbing, hero) { onDriveClick(record.driveId) }
-        }
-        deepStats?.hottestDrive?.let { record ->
-            add(
-                weather, dateline(record.date), labelHottestDrive,
-                split(UnitFormatter.formatTemperature(record.tempC, units, 1))
-            ) { onDriveClick(record.driveId) }
-        }
-        deepStats?.coldestDrive?.let { record ->
-            add(
-                weather, dateline(record.date), labelColdestDrive,
-                split(UnitFormatter.formatTemperature(record.tempC, units, 1))
-            ) { onDriveClick(record.driveId) }
-        }
-        deepStats?.hottestCharge?.let { record ->
-            add(
-                weather, dateline(record.date), labelHottestCharge,
-                split(UnitFormatter.formatTemperature(record.tempC, units, 1))
-            ) { onChargeClick(record.chargeId) }
-        }
-        deepStats?.coldestCharge?.let { record ->
-            add(
-                weather, dateline(record.date), labelColdestCharge,
-                split(UnitFormatter.formatTemperature(record.tempC, units, 1))
-            ) { onChargeClick(record.chargeId) }
-        }
-        deepStats?.maxCabinTempC?.let { tempC ->
-            add(
-                weather, periodLabel, labelHottestCabin,
-                split(UnitFormatter.formatTemperature(tempC, units, 1)),
-                onClick = null
-            )
-        }
-        deepStats?.minCabinTempC?.let { tempC ->
-            add(
-                weather, periodLabel, labelColdestCabin,
-                split(UnitFormatter.formatTemperature(tempC, units, 1)),
-                onClick = null
-            )
-        }
-
-        // ===== Misc =====
-        val misc = RecordCategory.MISC
-        quickStats.maxDistanceBetweenCharges?.let { record ->
-            add(
-                misc, rangeDateline(record.fromDate, record.toDate), labelLongestRange,
-                split(UnitFormatter.formatDistance(record.distance, units))
-            ) { onRangeRecordClick(record) }
-        }
-        quickStats.longestGapWithoutCharging?.let { gap ->
-            add(
-                misc, rangeDateline(gap.fromDate, gap.toDate), labelNoCharging,
-                "%.1f".format(gap.gapDays) to unitDays
-            ) { onGapRecordClick(gap.gapDays, gap.fromDate, gap.toDate, gapTypeCharging) }
-        }
-        quickStats.longestGapWithoutDriving?.let { gap ->
-            add(
-                misc, rangeDateline(gap.fromDate, gap.toDate), labelNoDriving,
-                "%.1f".format(gap.gapDays) to unitDays
-            ) { onGapRecordClick(gap.gapDays, gap.fromDate, gap.toDate, gapTypeDriving) }
-        }
-        quickStats.mostDistanceDay?.let { day ->
-            add(
-                misc, dateline(day.day), labelMostDistanceDay,
-                // Whole units: the headline card has no room for a decimal
-                split(UnitFormatter.formatDistance(day.totalDistance, units, 0)),
-                headline = HeadlineTrophy.MOST_DISTANCE_DAY
-            ) { onDayClick(day.day) }
-        }
-
-        rows
     }
+
+    // ===== Weather & Altitude =====
+    val weather = RecordCategory.WEATHER
+    deepStats?.driveWithMaxElevation?.let { record ->
+        add(
+            ShareItem.HIGHEST_POINT, weather, dateline(record.date), labelHighestPoint,
+            split(UnitFormatter.formatElevation(record.elevationM, units))
+        ) { onDriveClick(record.driveId) }
+    }
+    deepStats?.driveWithMostClimbing?.let { record ->
+        val hero = record.elevationGainM
+            ?.let { split(UnitFormatter.formatElevation(it, units)).let { (v, u) -> "+$v" to u } }
+            ?: (valueNotAvailable to "")
+        add(ShareItem.MOST_CLIMBING, weather, dateline(record.date), labelMostClimbing, hero) { onDriveClick(record.driveId) }
+    }
+    deepStats?.hottestDrive?.let { record ->
+        add(
+            ShareItem.HOTTEST_DRIVE, weather, dateline(record.date), labelHottestDrive,
+            split(UnitFormatter.formatTemperature(record.tempC, units, 1))
+        ) { onDriveClick(record.driveId) }
+    }
+    deepStats?.coldestDrive?.let { record ->
+        add(
+            ShareItem.COLDEST_DRIVE, weather, dateline(record.date), labelColdestDrive,
+            split(UnitFormatter.formatTemperature(record.tempC, units, 1))
+        ) { onDriveClick(record.driveId) }
+    }
+    deepStats?.hottestCharge?.let { record ->
+        add(
+            ShareItem.HOTTEST_CHARGE, weather, dateline(record.date), labelHottestCharge,
+            split(UnitFormatter.formatTemperature(record.tempC, units, 1))
+        ) { onChargeClick(record.chargeId) }
+    }
+    deepStats?.coldestCharge?.let { record ->
+        add(
+            ShareItem.COLDEST_CHARGE, weather, dateline(record.date), labelColdestCharge,
+            split(UnitFormatter.formatTemperature(record.tempC, units, 1))
+        ) { onChargeClick(record.chargeId) }
+    }
+    deepStats?.maxCabinTempC?.let { tempC ->
+        add(
+            ShareItem.HOTTEST_CABIN, weather, periodLabel, labelHottestCabin,
+            split(UnitFormatter.formatTemperature(tempC, units, 1)),
+            onClick = null
+        )
+    }
+    deepStats?.minCabinTempC?.let { tempC ->
+        add(
+            ShareItem.COLDEST_CABIN, weather, periodLabel, labelColdestCabin,
+            split(UnitFormatter.formatTemperature(tempC, units, 1)),
+            onClick = null
+        )
+    }
+
+    // ===== Misc =====
+    val misc = RecordCategory.MISC
+    quickStats.maxDistanceBetweenCharges?.let { record ->
+        add(
+            ShareItem.LONGEST_RANGE, misc, rangeDateline(record.fromDate, record.toDate), labelLongestRange,
+            split(UnitFormatter.formatDistance(record.distance, units))
+        ) { onRangeRecordClick(record) }
+    }
+    quickStats.longestGapWithoutCharging?.let { gap ->
+        add(
+            ShareItem.NO_CHARGING, misc, rangeDateline(gap.fromDate, gap.toDate), labelNoCharging,
+            "%.1f".format(gap.gapDays) to unitDays
+        ) { onGapRecordClick(gap.gapDays, gap.fromDate, gap.toDate, gapTypeCharging) }
+    }
+    quickStats.longestGapWithoutDriving?.let { gap ->
+        add(
+            ShareItem.NO_DRIVING, misc, rangeDateline(gap.fromDate, gap.toDate), labelNoDriving,
+            "%.1f".format(gap.gapDays) to unitDays
+        ) { onGapRecordClick(gap.gapDays, gap.fromDate, gap.toDate, gapTypeDriving) }
+    }
+    quickStats.mostDistanceDay?.let { day ->
+        add(
+            ShareItem.MOST_DISTANCE_DAY, misc, dateline(day.day), labelMostDistanceDay,
+            // Whole units: the headline card has no room for a decimal
+            split(UnitFormatter.formatDistance(day.totalDistance, units, 0)),
+            headline = HeadlineTrophy.MOST_DISTANCE_DAY
+        ) { onDayClick(day.day) }
+    }
+
+    return rows
 }
 
 /**

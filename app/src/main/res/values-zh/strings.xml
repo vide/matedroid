@@ -406,6 +406,12 @@
     <!-- Section title for drive history list -->
     <string name="drive_history">行程历史</string>
 
+    <!-- Label over the map of all drives when only some are drawn. %1$d is how many are on the map, %2$d the total -->
+    <string name="drives_map_partial">%1$d / %2$d 个行程</string>
+
+    <!-- Shown instead of the map of all drives when none of them has a recorded or downloadable route -->
+    <string name="drives_map_empty">这些行程没有可用的 GPS 路线</string>
+
     <!-- Empty state when no drives match filters -->
     <string name="no_drives_found">所选时段内无行程记录</string>
 
@@ -1495,4 +1501,73 @@
 
     <string name="trips_awaiting_title">正在等待行程</string>
     <string name="trips_awaiting_body">你的旅程已经在这里，但组成它们的行程还在下载。随着同步进行，它们会逐渐出现。</string>
+
+    <!-- Share image -->
+    <!-- Title of the screen that makes a picture to share, and label of the button opening it -->
+    <string name="share_image_title">分享图片</string>
+    <!-- Button opening Android's share sheet with the picture -->
+    <string name="share_button">分享</string>
+    <!-- Section: shape of the picture (4:5, 1:1…) -->
+    <string name="share_format">尺寸</string>
+    <!-- Section: what the picture shows -->
+    <string name="share_data">显示的数据</string>
+    <!-- Switch that cuts the ends off the routes for privacy -->
+    <string name="share_hide_ends">隐藏路线的起点和终点</string>
+    <!-- Explains the switch above -->
+    <string name="share_hide_ends_summary">省略每次行程的前 500 米和后 500 米，避免他人得知您的住处。</string>
+    <!-- Progress while routes download. %1$d = done, %2$d = total -->
+    <string name="share_loading_routes">正在下载路线：%1$d/%2$d</string>
+    <!-- Shown on a yearly summary when the car is unknown -->
+    <string name="share_car_missing">服务器未响应，无法显示车辆图片。请在服务器可用后重试。</string>
+    <!-- Shown when a drive is too short to hide its ends -->
+    <string name="share_route_hidden">行程太短，无法隐藏起点和终点，因此不绘制路线。</string>
+    <!-- Shown when the drives to share cannot be found -->
+    <string name="share_empty">无法加载这些行程。</string>
+    <!-- Shown when the picture could not be saved -->
+    <string name="share_failed">无法创建图片。</string>
+    <!-- Accessibility: describes the preview -->
+    <string name="share_preview">图片预览</string>
+    <!-- Title printed on the picture when places are hidden -->
+    <string name="share_title_drive">我的行程</string>
+    <!-- Title printed on the picture of a road trip when places are hidden -->
+    <string name="share_title_trip">我的旅程</string>
+    <!-- Title printed on the picture of the drives listed with the current filters -->
+    <string name="share_title_filtered">我的路线</string>
+    <!-- Title printed on the picture with the totals and records of one year. %1$s is the year -->
+    <string name="share_title_stats_year">我的 %1$s 年统计</string>
+    <!-- Title printed on the picture with the totals and records of all time -->
+    <string name="share_title_stats">我的统计</string>
+    <!-- Shown when no more figures fit in the picture. %1$d is how many fit -->
+    <string name="share_full">图片最多显示 %1$d 项数据。请先关闭一项再添加。</string>
+    <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
+    <string name="share_item_distance">里程</string>
+    <string name="share_item_drives">行程</string>
+    <string name="share_item_duration">驾驶时间</string>
+    <!-- Driving time of a day or more. %1$,d = hours -->
+    <string name="share_hours">%1$,d小时</string>
+    <string name="share_item_efficiency">能耗</string>
+    <string name="share_item_energy">用电量</string>
+    <string name="share_item_dc_charges">快充次数</string>
+    <string name="share_item_countries">国家/地区</string>
+    <string name="share_item_battery">电量</string>
+    <string name="share_item_top_speed">最高速度</string>
+    <string name="share_item_cost">充电费用</string>
+    <!-- %1$s = distance unit, km or mi -->
+    <string name="share_item_cost_per_100">每 100 %1$s 费用</string>
+    <string name="share_item_cost_per_kwh">每 kWh 费用</string>
+    <!-- Captions for records, read on the picture without any context. Keep them short -->
+    <string name="share_record_most_efficient">最高能效行程</string>
+    <string name="share_record_biggest_gain">最大电量增加</string>
+    <string name="share_record_biggest_drain">最大电量消耗</string>
+    <string name="share_record_most_expensive">最贵充电</string>
+    <string name="share_record_priciest_kwh">最贵 kWh 单价</string>
+    <string name="share_item_dates">日期</string>
+    <string name="share_item_places">地点</string>
+    <string name="share_item_car">车辆</string>
+    <!-- Prints the name MateDroid on the picture -->
+    <string name="share_item_app_name">MateDroid 名称</string>
+    <!-- Shown when some routes are missing from the picture. %d = how many -->
+    <plurals name="share_routes_failed">
+        <item quantity="other">%d 条路线无法下载。</item>
+    </plurals>
 </resources>
