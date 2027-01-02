@@ -57,7 +57,7 @@ class ShareImageRendererTest {
             "24.959 km" to "Distancia", "612" to "Trayectos", "2sem 3d" to "Tiempo al volante",
             "158 Wh/km" to "Consumo", "80" to "Cargas rápidas", "4" to "Países",
             "3,9 MWh" to "Energía usada", "132 km/h" to "Velocidad máxima", "1.809,53 €" to "Coste de carga",
-            "7,25 €" to "Coste por 100 km"
+            "7,25 €" to "Coste por 100 km", "-12,5 °C" to "Habitáculo más caliente", "0,790 €/kWh" to "kWh más caro"
         ).take(figures).map { (value, label) -> ShareImageModel.Figure(value, label) },
         routes = routes,
         places = places,
@@ -83,7 +83,7 @@ class ShareImageRendererTest {
     @Test
     fun `an overview is drawn offline in every format`() = runBlocking {
         for (format in ShareFormat.entries) {
-            for (figures in listOf(0, 5, 10)) {
+            for (figures in listOf(0, 5, 10, 12)) {
                 val bitmap = renderer.render(model(format, longRoutes, cities, figures))
                 assertEquals(format.widthPx, bitmap.width)
                 assertEquals(format.heightPx, bitmap.height)
@@ -104,7 +104,7 @@ class ShareImageRendererTest {
         val years = (2022..2026).map { ShareImageModel.Bar("$it", (it - 2020) * 4000.0) }
         for (format in ShareFormat.entries) {
             for ((figures, image, bars) in listOf(
-                Triple(5, dark, months), Triple(9, red, years), Triple(0, dark, null), Triple(0, null, months)
+                Triple(5, dark, months), Triple(9, red, years), Triple(12, red, null), Triple(0, dark, null), Triple(0, null, months)
             )) {
                 val base = model(format, emptyList(), emptyList(), figures)
                 val summary = base.copy(

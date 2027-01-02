@@ -16,9 +16,15 @@ import com.matedroid.data.local.dao.DriveSummaryDao
 import com.matedroid.data.local.dao.GeocodeCacheDao
 import com.matedroid.data.local.entity.DriveSummary
 import com.matedroid.data.repository.ApiResult
+import com.matedroid.data.repository.StatsRepository
 import com.matedroid.data.repository.TeslamateRepository
 import com.matedroid.domain.DriveRouteRepository
 import com.matedroid.domain.UnitSystem
+import com.matedroid.domain.model.BatteryChangeRecord
+import com.matedroid.domain.model.CarStats
+import com.matedroid.domain.model.QuickStats
+import com.matedroid.domain.model.StreakRecord
+import com.matedroid.domain.model.YearFilter
 import com.matedroid.domain.share.ShareFormat
 import com.matedroid.domain.share.ShareItem
 import com.matedroid.domain.share.ShareKind
@@ -29,6 +35,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,6 +60,7 @@ class ShareImageViewModelTest {
     private val chargeDao = mockk<ChargeSummaryDao>()
     private val aggregateDao = mockk<AggregateDao>()
     private val geocodeDao = mockk<GeocodeCacheDao>()
+    private val stats = mockk<StatsRepository>()
     private val settings = mockk<SettingsDataStore>()
     private val store = mockk<ShareOptionsStore>(relaxUnitFun = true)
     private val renderer = mockk<ShareImageRenderer>()
@@ -84,7 +92,7 @@ class ShareImageViewModelTest {
         every { settings.carImageOverrides } returns flowOf(emptyMap())
         coEvery { api.getCarStatus(1) } returns ApiResult.Error("offline")
         every { settings.settings } returns flowOf(AppSettings())
-        every { store.options } returns flowOf(options)
+        every { store.options(kind) } returns flowOf(options)
         coEvery { renderer.render(capture(drawn)) } answers {
             Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888)
         }
@@ -92,7 +100,8 @@ class ShareImageViewModelTest {
             mapOf("carId" to 1, "kind" to kind, "driveIds" to driveIds, "chargeIds" to "", "year" to year)
         )
         return ShareImageViewModel(
-            context, handle, api, routes, driveDao, chargeDao, aggregateDao, geocodeDao, settings, store, renderer
+            context, handle, api, routes, driveDao, chargeDao, aggregateDao, geocodeDao, stats,
+            settings, store, renderer
         )
     }
 
@@ -127,6 +136,54 @@ class ShareImageViewModelTest {
         coVerify(exactly = 0) { routes.getCachedRoutes(any(), any()) }
     }
 
+    private fun carStats(filter: YearFilter) = CarStats(
+        carId = 1, yearFilter = filter, deepStats = null, syncProgress = null,
+        quickStats = QuickStats(
+            totalDrives = 1, totalDistanceKm = 352.0, totalEnergyConsumedKwh = 55.0, avgEfficiencyWhKm = 156.0,
+            maxSpeedKmh = 121, avgDriveMinutes = null, totalDrivingDays = 1, totalCharges = 0,
+            totalEnergyAddedKwh = 0.0, totalCost = null, avgCostPerKwh = null, avgChargeMinutes = null,
+            longestDrive = shareDrive(1), fastestDrive = shareDrive(1), mostEfficientDrive = null,
+            leastEfficientDrive = null, biggestCharge = null, mostExpensiveCharge = null,
+            mostExpensivePerKwhCharge = null, firstDriveDate = null, firstChargeDate = null, busiestDay = null,
+            mostDistanceDay = null, maxDistanceBetweenCharges = null, longestGapWithoutCharging = null,
+            longestGapWithoutDriving = null, longestDrivingStreak = StreakRecord(9, "2026-06-01", "2026-06-09"),
+            biggestBatteryGainCharge = null,
+            biggestBatteryDrainDrive = BatteryChangeRecord(63, 82, 19, 1, "2026-06-14", false)
+        )
+    )
+
+    @Test
+    fun `stats show the records of the chosen year`() {
+        coEvery { stats.getStats(1, YearFilter.Year(2026)) } returns carStats(YearFilter.Year(2026))
+        val vm = viewModel(
+            ShareKind.STATS, listOf(shareDrive(1), shareDrive(2, "2025-12-31")), year = 2026,
+            options = ShareOptions(items = ShareItem.defaultsFor(ShareKind.STATS))
+        )
+        waitFor { vm.uiState.value.canShare }
+
+        val model = drawn.last()
+        assertEquals("My stats for 2026", model.title)
+        assertEquals("352 km", model.car?.headline)
+        assertEquals("MateDroid", model.appName)
+        assertNull(model.chart)
+        assertEquals(listOf("352.0 km", "9 days"), model.figures.map { it.value })
+        assertTrue(ShareItem.BIGGEST_DRAIN in vm.uiState.value.availableItems)
+        assertFalse(ShareItem.PEAK_POWER in vm.uiState.value.availableItems)
+    }
+
+    @Test
+    fun `no more figures can be added than fit`() {
+        val figures = ShareItem.entries.filter { it.isFigure && it != ShareItem.DISTANCE }
+        val full = ShareImageUiState(
+            hasMap = false,
+            availableItems = ShareItem.entries.toSet(),
+            options = ShareOptions(items = figures.take(ShareItem.MAX_FIGURES).toSet() + ShareItem.DISTANCE)
+        )
+        assertTrue(full.isFull)
+        val items = full.options.items - figures.first()
+        assertFalse(full.copy(options = full.options.copy(items = items)).isFull)
+    }
+
     @Test
     fun `a summary says so when the car is unknown`() {
         val vm = viewModel(ShareKind.ALL_TIME, listOf(shareDrive(1)), car = ApiResult.Error("offline"))
@@ -145,6 +202,24 @@ class ShareImageViewModelTest {
         assertEquals(1, vm.uiState.value.failedRoutes)
         assertEquals("704 km", drawn.last().figures.first().value)
         assertEquals("Tesla Model 3", drawn.last().overline)
+    }
+
+    @Test
+    fun `the figures can be shared when every route failed`() {
+        coEvery { routes.getCachedRoutes(1, any()) } returns emptyMap()
+        // The picture without routes is finished first, as it is when the server is down.
+        val serverGivesUp = CompletableDeferred<Unit>()
+        coEvery { routes.fetchRoute(1, any()) } coAnswers {
+            serverGivesUp.await()
+            null
+        }
+        val vm = viewModel(ShareKind.DRIVE, listOf(shareDrive(1)), driveIds = "1")
+        waitFor { vm.uiState.value.preview != null }
+        assertFalse(vm.uiState.value.canShare)
+
+        serverGivesUp.complete(Unit)
+        waitFor { vm.uiState.value.canShare }
+        assertEquals(1, vm.uiState.value.failedRoutes)
     }
 
     @Test
@@ -173,7 +248,7 @@ class ShareImageViewModelTest {
         assertEquals("My drive", drawn.last().title)
         assertFalse(drawn.last().showPlaces)
         assertEquals(ShareFormat.STORY, drawn.last().format)
-        coVerify { store.save(match { it.format == ShareFormat.STORY && ShareItem.PLACES !in it.items }) }
+        coVerify { store.save(ShareKind.DRIVE, match { it.format == ShareFormat.STORY && ShareItem.PLACES !in it.items }) }
     }
 
     @Test

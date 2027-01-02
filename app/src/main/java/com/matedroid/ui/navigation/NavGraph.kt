@@ -519,11 +519,11 @@ fun NavGraph(
                 onNavigateToCountriesVisited = { year ->
                     navController.navigate(Screen.CountriesVisited(route.carId, route.exteriorColor, year ?: -1))
                 },
-                onShare = { year ->
+                onShare = { kind, year ->
                     navController.navigate(
                         Screen.ShareImage(
                             carId = route.carId,
-                            kind = if (year != null) ShareKind.YEAR else ShareKind.ALL_TIME,
+                            kind = kind,
                             year = year ?: -1,
                             exteriorColor = route.exteriorColor
                         )

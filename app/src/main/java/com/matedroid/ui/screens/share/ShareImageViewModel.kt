@@ -22,12 +22,15 @@ import com.matedroid.data.local.dao.GeocodeCacheDao
 import com.matedroid.data.local.entity.DriveSummary
 import com.matedroid.data.model.Currency
 import com.matedroid.data.repository.ApiResult
+import com.matedroid.data.repository.StatsRepository
 import com.matedroid.data.repository.TeslamateRepository
 import com.matedroid.data.sync.toDriveSummary
 import com.matedroid.domain.DriveRouteRepository
 import com.matedroid.domain.UnitSystem
 import com.matedroid.domain.model.CarImageResolver
+import com.matedroid.domain.model.CarStats
 import com.matedroid.domain.model.UnitFormatter
+import com.matedroid.domain.model.YearFilter
 import com.matedroid.domain.share.RoutePrivacy
 import com.matedroid.domain.share.ShareContent
 import com.matedroid.domain.share.ShareFormat
@@ -38,6 +41,7 @@ import com.matedroid.domain.share.ShareOptionsStore
 import com.matedroid.domain.share.SharePlaces
 import com.matedroid.ui.navigation.Screen
 import com.matedroid.ui.screens.charges.ChargeStatsCalculator
+import com.matedroid.ui.screens.stats.buildRecordRows
 import com.matedroid.util.formatDuration
 import com.matedroid.util.formatMedium
 import com.matedroid.util.formatMediumNoYear
@@ -67,6 +71,7 @@ import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 data class ShareImageUiState(
     val options: ShareOptions = ShareOptions(),
@@ -92,6 +97,14 @@ data class ShareImageUiState(
     /** Set once the image is written; the screen launches the share sheet and clears it. */
     val fileToShare: Uri? = null
 ) {
+    /** The switches still off cannot be turned on until another one is turned off. */
+    val isFull: Boolean
+        get() = options.items.count { it.isFigure && it in availableItems && !isHeadline(it) } >=
+            ShareItem.MAX_FIGURES
+
+    /** A summary has the distance in large type next to the car, not among the figures. */
+    fun isHeadline(item: ShareItem): Boolean = item == ShareItem.DISTANCE && !hasMap
+
     val canShare: Boolean get() = preview != null && !isStale && !isLoadingRoutes && !isPreparing
 }
 
@@ -105,6 +118,7 @@ class ShareImageViewModel @Inject constructor(
     private val chargeSummaryDao: ChargeSummaryDao,
     private val aggregateDao: AggregateDao,
     private val geocodeCacheDao: GeocodeCacheDao,
+    private val statsRepository: StatsRepository,
     private val settingsDataStore: SettingsDataStore,
     private val optionsStore: ShareOptionsStore,
     private val renderer: ShareImageRenderer
@@ -123,7 +137,7 @@ class ShareImageViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val saved = optionsStore.options.first()
+            val saved = optionsStore.options(request.kind).first()
             _uiState.update { it.copy(options = saved) }
             options.value = saved
         }
@@ -150,8 +164,12 @@ class ShareImageViewModel @Inject constructor(
 
     fun setFormat(format: ShareFormat) = change { it.copy(format = format) }
 
-    fun toggleItem(item: ShareItem) =
+    fun toggleItem(item: ShareItem) {
+        val state = _uiState.value
+        val isAdding = item !in state.options.items
+        if (isAdding && state.isFull && item.isFigure && !state.isHeadline(item)) return
         change { it.copy(items = if (item in it.items) it.items - item else it.items + item) }
+    }
 
     fun setHideRouteEnds(hide: Boolean) = change { it.copy(hideRouteEnds = hide) }
 
@@ -160,7 +178,7 @@ class ShareImageViewModel @Inject constructor(
         options.value = changed
         // The drawn image no longer matches what is ticked, so it must not be shared meanwhile.
         _uiState.update { it.copy(options = changed, isStale = true) }
-        viewModelScope.launch { optionsStore.save(changed) }
+        viewModelScope.launch { optionsStore.save(request.kind, changed) }
     }
 
     // region Loading
@@ -172,9 +190,10 @@ class ShareImageViewModel @Inject constructor(
         val units = async { (teslamateRepository.getCarStatus(carId) as? ApiResult.Success)?.data?.units }
 
         val all = driveSummaryDao.getAllForCar(carId)
+        val year = request.year.takeIf { it > 0 }
+        fun isInPeriod(date: String) = year == null || date.startsWith("$year-")
         val drives = when (kind) {
-            ShareKind.ALL_TIME -> all
-            ShareKind.YEAR -> all.filter { it.startDate.startsWith("${request.year}-") }
+            ShareKind.ALL_TIME, ShareKind.YEAR, ShareKind.STATS -> all.filter { isInPeriod(it.startDate) }
             else -> pickDrives(carId, all, request.driveIds.toIds())
         }
         if (drives.isEmpty()) {
@@ -188,9 +207,8 @@ class ShareImageViewModel @Inject constructor(
             ShareKind.TRIP -> request.chargeIds.toIds().let { ids ->
                 chargeSummaryDao.getAllForCar(carId).filter { it.chargeId in ids }
             }
-            ShareKind.YEAR ->
-                chargeSummaryDao.getAllForCar(carId).filter { it.startDate.startsWith("${request.year}-") }
-            ShareKind.ALL_TIME -> chargeSummaryDao.getAllForCar(carId)
+            ShareKind.YEAR, ShareKind.ALL_TIME, ShareKind.STATS ->
+                chargeSummaryDao.getAllForCar(carId).filter { isInPeriod(it.startDate) }
         }
         val dcChargeIds = aggregateDao
             .getDcChargeIdsWithFallback(carId, ChargeStatsCalculator.DC_AVG_POWER_THRESHOLD_KW)
@@ -206,18 +224,51 @@ class ShareImageViewModel @Inject constructor(
             places = SharePlaces(geocodeCacheDao.getAll())
         }
 
+        val shownUnits = units.await() ?: Units(unitOfLength = if (UnitSystem.isImperial) "mi" else "km")
+        val currency = Currency.findByCode(settingsDataStore.settings.first().currencyCode).symbol
+        val stats = if (kind == ShareKind.STATS) {
+            val period = if (year != null) YearFilter.Year(year) else YearFilter.AllTime
+            formatStats(statsRepository.getStats(carId, period), shownUnits, currency)
+        } else {
+            emptyMap()
+        }
+
         ShareContent.from(
             kind = kind,
             drives = drives,
             charges = charges,
             dcChargeIds = dcChargeIds,
             countries = countries,
-            year = request.year.takeIf { kind == ShareKind.YEAR },
+            year = year,
             customName = request.name,
             carModel = car.await()?.carDetails?.model?.let { "Tesla Model $it" },
-            units = units.await() ?: Units(unitOfLength = if (UnitSystem.isImperial) "mi" else "km"),
-            currencySymbol = Currency.findByCode(settingsDataStore.settings.first().currencyCode).symbol
+            units = shownUnits,
+            currencySymbol = currency,
+            stats = stats
         )
+    }
+
+    /** Worded by the same code as the Stats screen, so a record reads the same in both places. */
+    private fun formatStats(stats: CarStats, units: Units, currency: String): Map<ShareItem, String> = buildMap {
+        val quick = stats.quickStats
+        val deep = stats.deepStats
+        buildRecordRows(context, quick, deep, units, currency, stats.yearFilter).forEach {
+            put(it.item, "${it.heroValue} ${it.heroUnit}".trim())
+        }
+        // The screen says "N/A" here; in a picture it is better left out.
+        if (deep?.driveWithMostClimbing?.elevationGainM == null) remove(ShareItem.MOST_CLIMBING)
+        quick.totalDrivingDays?.let { put(ShareItem.DRIVING_DAYS, "%,d".format(it)) }
+        if (quick.totalEnergyAddedKwh > 0) {
+            put(ShareItem.ENERGY_ADDED, UnitFormatter.formatEnergy(quick.totalEnergyAddedKwh))
+        }
+        quick.avgCostPerKwh?.let {
+            put(ShareItem.COST_PER_KWH, UnitFormatter.formatCost(it, currency, perKwh = true))
+        }
+        val charged = deep?.let { it.acChargeEnergyKwh + it.dcChargeEnergyKwh } ?: 0.0
+        if (deep != null && charged > 0) {
+            val dc = (deep.dcChargeEnergyKwh / charged * 100).roundToInt()
+            put(ShareItem.AC_DC, "${100 - dc} / $dc %")
+        }
     }
 
     /** The picture the dashboard shows, including a model or wheels picked by hand. */
@@ -261,7 +312,8 @@ class ShareImageViewModel @Inject constructor(
             it.copy(
                 routesLoaded = loaded.size,
                 routeCount = wanted.size,
-                isLoadingRoutes = missing.isNotEmpty()
+                isLoadingRoutes = missing.isNotEmpty(),
+                isStale = it.isStale || loaded.isNotEmpty()
             )
         }
         routes.value = loaded.toMap()
@@ -280,7 +332,11 @@ class ShareImageViewModel @Inject constructor(
                 }
             }.awaitAll()
         }
-        _uiState.update { it.copy(isLoadingRoutes = false, failedRoutes = failed, isStale = true) }
+        // Without a new route nothing is drawn again, and the picture on show is the final one.
+        val hasNewRoutes = loaded != routes.value
+        _uiState.update {
+            it.copy(isLoadingRoutes = false, failedRoutes = failed, isStale = it.isStale || hasNewRoutes)
+        }
         routes.value = loaded.toMap()
     }
 
@@ -338,6 +394,8 @@ class ShareImageViewModel @Inject constructor(
             ShareKind.YEAR -> context.getString(R.string.share_title_year, content.year.toString())
             ShareKind.ALL_TIME -> context.getString(R.string.share_title_all_time)
             ShareKind.FILTERED -> context.getString(R.string.share_title_filtered)
+            ShareKind.STATS -> content.year?.let { context.getString(R.string.share_title_stats_year, it.toString()) }
+                ?: context.getString(R.string.share_title_stats)
         }
     }
 
@@ -356,6 +414,7 @@ class ShareImageViewModel @Inject constructor(
             .filter { it.isFigure && it in items && it in content.availableItems }
             // A summary has it in large type next to the car.
             .filterNot { it == ShareItem.DISTANCE && content.kind.isSummary }
+            .take(ShareItem.MAX_FIGURES)
             .map { item ->
                 val units = content.units
                 val label = if (item == ShareItem.COST_PER_100) {
@@ -403,6 +462,7 @@ class ShareImageViewModel @Inject constructor(
                 UnitFormatter.formatCost(content.costPer100 ?: 0.0, content.currencySymbol)
             ShareItem.CHART, ShareItem.DATES, ShareItem.PLACES, ShareItem.CAR, ShareItem.APP_NAME ->
                 error("$item is not a figure")
+            else -> content.stats.getValue(item)
         }
     }
 

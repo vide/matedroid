@@ -29,7 +29,9 @@ data class ShareContent(
     val firstDay: LocalDate?,
     val lastDay: LocalDate?,
     /** Distance per month (1–12) of a year, or per year of all time. Empty for the rest. */
-    val distanceByPeriod: List<Pair<Int, Double>> = emptyList()
+    val distanceByPeriod: List<Pair<Int, Double>> = emptyList(),
+    /** What only Stats for Nerds knows, already formatted. Empty for the other kinds. */
+    val stats: Map<ShareItem, String> = emptyMap()
 ) {
     val costPer100: Double? get() = cost?.takeIf { distance > 0 }?.let { it / distance * 100 }
 
@@ -50,6 +52,7 @@ data class ShareContent(
                 ShareItem.COST, ShareItem.COST_PER_100 -> cost != null && distance > 0
                 ShareItem.DATES -> firstDay != null
                 ShareItem.CAR -> carModel != null
+                else -> item in stats
             }
         }.toSet()
 
@@ -68,7 +71,8 @@ data class ShareContent(
             customName: String? = null,
             carModel: String? = null,
             units: Units? = null,
-            currencySymbol: String = "€"
+            currencySymbol: String = "€",
+            stats: Map<ShareItem, String> = emptyMap()
         ): ShareContent {
             val sorted = drives.sortedBy { it.startDate }
             val distance = sorted.sumOf { it.distance }
@@ -95,14 +99,16 @@ data class ShareContent(
                 countries = countries?.takeIf { it > 0 && kind != ShareKind.DRIVE },
                 firstDay = parseIsoDate(sorted.firstOrNull()?.startDate),
                 lastDay = parseIsoDate(sorted.lastOrNull()?.startDate),
-                distanceByPeriod = distanceByPeriod(kind, sorted)
+                distanceByPeriod = distanceByPeriod(kind, sorted),
+                stats = stats
             )
         }
 
         private fun distanceByPeriod(
             kind: ShareKind, drives: List<DriveSummary>
         ): List<Pair<Int, Double>> {
-            if (!kind.isSummary) return emptyList()
+            // The records need the room, and the chart is in the other picture of the same period.
+            if (kind != ShareKind.YEAR && kind != ShareKind.ALL_TIME) return emptyList()
             val totals = drives
                 .mapNotNull { drive -> parseIsoDate(drive.startDate)?.let { it to drive.distance } }
                 .groupBy({ (day, _) -> if (kind == ShareKind.YEAR) day.monthValue else day.year }, { it.second })

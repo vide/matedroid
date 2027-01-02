@@ -188,19 +188,29 @@ private fun ShareImageContent(
                 }
             }
 
-            SectionTitle(stringResource(R.string.share_data))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ShareItem.entries.filter { it in state.availableItems }.forEach { item ->
-                    OptionChip(
-                        label = if (item == ShareItem.COST_PER_100) {
-                            stringResource(item.labelRes, if (UnitSystem.isImperial) "mi" else "km")
-                        } else {
-                            stringResource(item.labelRes)
-                        },
-                        selected = item in state.options.items,
-                        palette = palette,
-                        onClick = { onToggle(item) }
-                    )
+            val sections = remember(state.availableItems) {
+                ShareItem.entries.filter { it in state.availableItems }.groupBy { it.sectionRes }
+            }
+            sections.forEach { (sectionRes, items) ->
+                SectionTitle(stringResource(sectionRes ?: R.string.share_data))
+                if (sectionRes == null && state.isFull) {
+                    NoticeText(stringResource(R.string.share_full, ShareItem.MAX_FIGURES))
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items.forEach { item ->
+                        val isSelected = item in state.options.items
+                        OptionChip(
+                            label = if (item == ShareItem.COST_PER_100) {
+                                stringResource(item.labelRes, if (UnitSystem.isImperial) "mi" else "km")
+                            } else {
+                                stringResource(item.labelRes)
+                            },
+                            selected = isSelected,
+                            enabled = isSelected || !state.isFull || !item.isFigure || state.isHeadline(item),
+                            palette = palette,
+                            onClick = { onToggle(item) }
+                        )
+                    }
                 }
             }
 
@@ -293,9 +303,11 @@ private fun OptionChip(
     label: String,
     selected: Boolean,
     palette: CarColorPalette,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     FilterChip(
+        enabled = enabled,
         selected = selected,
         onClick = onClick,
         label = { Text(label) },

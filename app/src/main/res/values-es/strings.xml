@@ -1520,6 +1520,15 @@
     <string name="share_title_all_time">Mi Tesla hasta hoy</string>
     <!-- Title printed on the picture of the drives listed with the current filters -->
     <string name="share_title_filtered">Mis rutas</string>
+    <!-- Title printed on the picture with the totals and records of one year. %1$s is the year -->
+    <string name="share_title_stats_year">Mis estadísticas de %1$s</string>
+    <!-- Title printed on the picture with the totals and records of all time -->
+    <string name="share_title_stats">Mis estadísticas</string>
+    <!-- Menu of the share button in Stats for Nerds: the picture with the distance and its chart, or the one with totals and records -->
+    <string name="share_menu_summary">Resumen con gráfico</string>
+    <string name="share_menu_stats">Totales y récords</string>
+    <!-- Shown when no more figures fit in the picture. %1$d is how many fit -->
+    <string name="share_full">En la imagen caben %1$d datos como máximo. Quita uno para añadir otro.</string>
     <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
     <string name="share_item_distance">Distancia</string>
     <string name="share_item_drives">Trayectos</string>
@@ -1535,6 +1544,13 @@
     <string name="share_item_cost">Coste de carga</string>
     <!-- %1$s = distance unit, km or mi -->
     <string name="share_item_cost_per_100">Coste por 100 %1$s</string>
+    <string name="share_item_cost_per_kwh">Coste por kWh</string>
+    <!-- Captions for records, read on the picture without any context. Keep them short -->
+    <string name="share_record_most_efficient">Trayecto más eficiente</string>
+    <string name="share_record_biggest_gain">Mayor subida de batería</string>
+    <string name="share_record_biggest_drain">Mayor bajada de batería</string>
+    <string name="share_record_most_expensive">Carga más cara</string>
+    <string name="share_record_priciest_kwh">kWh más caro</string>
     <!-- Captions above the bars of the chart -->
     <string name="share_chart_by_month">Distancia por mes</string>
     <string name="share_chart_by_year">Distancia por año</string>
