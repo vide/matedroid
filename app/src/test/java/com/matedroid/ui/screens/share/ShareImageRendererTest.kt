@@ -94,26 +94,27 @@ class ShareImageRendererTest {
     }
 
     @Test
-    fun `a summary shows the car in every format`() = runBlocking {
+    fun `the stats show the car in every format`() = runBlocking {
         fun carImage(name: String) =
             context.assets.open("car_images/$name").use { BitmapFactory.decodeStream(it) }
         val dark = carImage("m3_PMNG_W38B.png")
         val red = carImage("my_PPMR_WY19B.png")
-        val km = listOf(1400, 1250, 1900, 2100, 2000, 2900, 3200, 3459, 2250, 0, 1400, 2400)
-        val months = km.mapIndexed { i, v -> ShareImageModel.Bar("EFMAMJJASOND"[i].toString(), v.toDouble()) }
-        val years = (2022..2026).map { ShareImageModel.Bar("$it", (it - 2020) * 4000.0) }
+        val records = listOf(
+            "812,4 km" to "Trayecto más largo", "118 Wh/km" to "Trayecto más eficiente",
+            "23 días" to "Racha más larga", "71,3 kWh" to "Mayor carga", "247 kW" to "Potencia máxima",
+            "2.041 m" to "Punto más alto", "39,5 °C" to "Trayecto más caluroso", "-6,0 °C" to "Trayecto más frío",
+            "1.104 km" to "Día con más km", "1.809,53 €" to "Coste de carga",
+            "31,0 °C" to "Habitáculo más caliente", "0,790 €/kWh" to "kWh más caro"
+        ).map { (value, label) -> ShareImageModel.Figure(value, label) }
         for (format in ShareFormat.entries) {
-            for ((figures, image, bars) in listOf(
-                Triple(5, dark, months), Triple(9, red, years), Triple(12, red, null), Triple(0, dark, null), Triple(0, null, months)
-            )) {
-                val base = model(format, emptyList(), emptyList(), figures)
-                val summary = base.copy(
-                    title = "Mi 2026",
-                    car = ShareImageModel.Car(image, "24.959 km"),
-                    chart = bars?.let { ShareImageModel.Chart("Distancia por mes", it) }
+            for ((figures, image) in listOf(0 to dark, 5 to dark, 9 to red, 12 to red, 9 to null)) {
+                val stats = model(format, emptyList(), emptyList()).copy(
+                    title = "Mis estadísticas de 2026",
+                    figures = records.take(figures),
+                    car = ShareImageModel.Car(image, "24.959 km")
                 )
-                val name = "summary-${format.name.lowercase()}-$figures${if (image == null) "-no-car" else ""}"
-                save(name, renderer.render(summary))
+                val name = "stats-${format.name.lowercase()}-$figures${if (image == null) "-no-car" else ""}"
+                save(name, renderer.render(stats))
             }
         }
         coVerify(exactly = 0) { tiles.fetchTiles(any()) }

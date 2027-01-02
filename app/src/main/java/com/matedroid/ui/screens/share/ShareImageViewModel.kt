@@ -67,9 +67,6 @@ import kotlinx.coroutines.withContext
 import org.osmdroid.util.GeoPoint
 import java.io.File
 import java.io.IOException
-import java.time.Month
-import java.time.format.TextStyle
-import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
@@ -193,7 +190,7 @@ class ShareImageViewModel @Inject constructor(
         val year = request.year.takeIf { it > 0 }
         fun isInPeriod(date: String) = year == null || date.startsWith("$year-")
         val drives = when (kind) {
-            ShareKind.ALL_TIME, ShareKind.YEAR, ShareKind.STATS -> all.filter { isInPeriod(it.startDate) }
+            ShareKind.STATS -> all.filter { isInPeriod(it.startDate) }
             else -> pickDrives(carId, all, request.driveIds.toIds())
         }
         if (drives.isEmpty()) {
@@ -207,7 +204,7 @@ class ShareImageViewModel @Inject constructor(
             ShareKind.TRIP -> request.chargeIds.toIds().let { ids ->
                 chargeSummaryDao.getAllForCar(carId).filter { it.chargeId in ids }
             }
-            ShareKind.YEAR, ShareKind.ALL_TIME, ShareKind.STATS ->
+            ShareKind.STATS ->
                 chargeSummaryDao.getAllForCar(carId).filter { isInPeriod(it.startDate) }
         }
         val dcChargeIds = aggregateDao
@@ -368,9 +365,6 @@ class ShareImageViewModel @Inject constructor(
                     headline = figureValue(content, ShareItem.DISTANCE)
                         .takeIf { ShareItem.DISTANCE in options.items }
                 ).takeIf { content.kind.isSummary },
-                chart = chart(content, locale).takeIf {
-                    ShareItem.CHART in options.items && ShareItem.CHART in content.availableItems
-                },
                 locale = locale
             )
             model to (drawable.isEmpty() && routes.values.any { it.size >= 2 })
@@ -391,8 +385,6 @@ class ShareImageViewModel @Inject constructor(
             // A name the user gave the trip usually says where it went, so it counts as a place.
             ShareKind.TRIP -> (content.customName ?: places.title(content.drives, routes)).takeIf { showPlaces }
                 ?: context.getString(R.string.share_title_trip)
-            ShareKind.YEAR -> context.getString(R.string.share_title_year, content.year.toString())
-            ShareKind.ALL_TIME -> context.getString(R.string.share_title_all_time)
             ShareKind.FILTERED -> context.getString(R.string.share_title_filtered)
             ShareKind.STATS -> content.year?.let { context.getString(R.string.share_title_stats_year, it.toString()) }
                 ?: context.getString(R.string.share_title_stats)
@@ -425,20 +417,6 @@ class ShareImageViewModel @Inject constructor(
                 ShareImageModel.Figure(figureValue(content, item), label)
             }
 
-    private fun chart(content: ShareContent, locale: Locale) = ShareImageModel.Chart(
-        label = context.getString(
-            if (content.kind == ShareKind.YEAR) R.string.share_chart_by_month else R.string.share_chart_by_year
-        ),
-        bars = content.distanceByPeriod.map { (period, distance) ->
-            val label = if (content.kind == ShareKind.YEAR) {
-                Month.of(period).getDisplayName(TextStyle.NARROW_STANDALONE, locale)
-            } else {
-                period.toString()
-            }
-            ShareImageModel.Bar(label, distance)
-        }
-    )
-
     private fun figureValue(content: ShareContent, item: ShareItem): String {
         val units = content.units
         return when (item) {
@@ -460,7 +438,7 @@ class ShareImageViewModel @Inject constructor(
             ShareItem.COST -> UnitFormatter.formatCost(content.cost ?: 0.0, content.currencySymbol)
             ShareItem.COST_PER_100 ->
                 UnitFormatter.formatCost(content.costPer100 ?: 0.0, content.currencySymbol)
-            ShareItem.CHART, ShareItem.DATES, ShareItem.PLACES, ShareItem.CAR, ShareItem.APP_NAME ->
+            ShareItem.DATES, ShareItem.PLACES, ShareItem.CAR, ShareItem.APP_NAME ->
                 error("$item is not a figure")
             else -> content.stats.getValue(item)
         }

@@ -26,8 +26,6 @@ import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -72,7 +70,6 @@ import com.matedroid.domain.model.CarStats
 import com.matedroid.domain.model.MaxDistanceBetweenChargesRecord
 import com.matedroid.domain.model.SyncPhase
 import com.matedroid.domain.model.YearFilter
-import com.matedroid.domain.share.ShareKind
 import com.matedroid.ui.components.MateDroidLoadingPlaceholder
 import com.matedroid.ui.theme.CarColorPalette
 import com.matedroid.ui.theme.CarColorPalettes
@@ -87,7 +84,7 @@ fun StatsScreen(
     onNavigateToChargeDetail: (Int) -> Unit = {},
     onNavigateToDayDetail: (String) -> Unit = {},
     onNavigateToCountriesVisited: (Int?) -> Unit = {}, // year (null for all time)
-    onShare: (kind: ShareKind, year: Int?) -> Unit = { _, _ -> }, // year null for all time
+    onShare: (year: Int?) -> Unit = {}, // null for all time
     viewModel: StatsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -188,10 +185,12 @@ fun StatsScreen(
                 },
                 actions = {
                     if ((uiState.carStats?.quickStats?.totalDrives ?: 0) > 0) {
-                        ShareMenu(
-                            year = (uiState.selectedYearFilter as? YearFilter.Year)?.year,
-                            onShare = onShare
-                        )
+                        IconButton(onClick = { onShare((uiState.selectedYearFilter as? YearFilter.Year)?.year) }) {
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = stringResource(R.string.share_image_title)
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -247,31 +246,6 @@ fun StatsScreen(
                     onSyncProgressClick = if (BuildConfig.DEBUG) {
                         { showSyncLogsDialog = true }
                     } else null
-                )
-            }
-        }
-    }
-}
-
-/** Two pictures of the same period: the distance with its chart, or the totals and records. */
-@Composable
-private fun ShareMenu(year: Int?, onShare: (ShareKind, Int?) -> Unit) {
-    var isOpen by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { isOpen = true }) {
-            Icon(Icons.Default.Share, contentDescription = stringResource(R.string.share_image_title))
-        }
-        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            listOf(
-                R.string.share_menu_summary to if (year != null) ShareKind.YEAR else ShareKind.ALL_TIME,
-                R.string.share_menu_stats to ShareKind.STATS
-            ).forEach { (label, kind) ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    onClick = {
-                        isOpen = false
-                        onShare(kind, year)
-                    }
                 )
             }
         }

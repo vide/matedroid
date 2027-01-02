@@ -23,13 +23,13 @@ class ShareOptionsStoreTest {
             assertTrue("$kind", ShareItem.APP_NAME in store.options(kind).first().items)
         }
 
-        val year = store.options(ShareKind.YEAR).first()
-        store.save(ShareKind.YEAR, year.copy(format = ShareFormat.STORY, items = year.items - ShareItem.APP_NAME))
+        val stats = store.options(ShareKind.STATS).first()
+        store.save(ShareKind.STATS, stats.copy(format = ShareFormat.STORY, items = stats.items - ShareItem.APP_NAME))
 
-        assertFalse(ShareItem.APP_NAME in store.options(ShareKind.YEAR).first().items)
+        assertFalse(ShareItem.APP_NAME in store.options(ShareKind.STATS).first().items)
         val drives = store.options(ShareKind.FILTERED).first()
         assertTrue(ShareItem.APP_NAME in drives.items)
         assertEquals(ShareFormat.STORY, drives.format)
-        assertEquals(ShareItem.defaultsFor(ShareKind.STATS), store.options(ShareKind.STATS).first().items)
+        assertEquals(ShareItem.defaultsFor(ShareKind.STATS) - ShareItem.APP_NAME, store.options(ShareKind.STATS).first().items)
     }
 }

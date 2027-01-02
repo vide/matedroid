@@ -38,7 +38,7 @@ class ShareContentTest {
     @Test
     fun `figures add up over the drives`() {
         val result = content(
-            ShareKind.YEAR,
+            ShareKind.STATS,
             listOf(shareDrive(2, "2026-07-01"), shareDrive(1, "2026-01-29")),
             listOf(charge(1, 20.0), charge(2, null))
         )
@@ -60,22 +60,11 @@ class ShareContentTest {
         assertFalse(ShareItem.COUNTRIES in drive)
         assertTrue(ShareItem.BATTERY in drive)
 
-        val year = content(ShareKind.YEAR, listOf(shareDrive(1)), listOf(charge(1, 20.0))).availableItems
-        assertTrue(ShareItem.COST in year)
-        assertTrue(ShareItem.DC_CHARGES in year)
-        assertFalse(ShareItem.BATTERY in year)
-        assertFalse(ShareItem.PLACES in year)
-        assertTrue(ShareItem.CHART in year)
-    }
-
-    @Test
-    fun `the chart of all time keeps the years without drives`() {
-        val drives = listOf(shareDrive(1, "2023-05-01"), shareDrive(2, "2025-05-01"), shareDrive(3, "2025-06-01"))
-        assertEquals(
-            listOf(2023 to 352.0, 2024 to 0.0, 2025 to 704.0),
-            content(ShareKind.ALL_TIME, drives, null).distanceByPeriod
-        )
-        assertTrue(content(ShareKind.FILTERED, drives, null).distanceByPeriod.isEmpty())
+        val stats = content(ShareKind.STATS, listOf(shareDrive(1)), listOf(charge(1, 20.0))).availableItems
+        assertTrue(ShareItem.COST in stats)
+        assertTrue(ShareItem.DC_CHARGES in stats)
+        assertFalse(ShareItem.BATTERY in stats)
+        assertFalse(ShareItem.PLACES in stats)
     }
 
     @Test

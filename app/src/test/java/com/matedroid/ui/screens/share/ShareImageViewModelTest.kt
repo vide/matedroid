@@ -115,27 +115,6 @@ class ShareImageViewModelTest {
         }
     }
 
-    @Test
-    fun `a year is a summary with the car and needs no routes`() {
-        val vm = viewModel(
-            ShareKind.YEAR,
-            listOf(shareDrive(1, "2026-01-29"), shareDrive(2, "2026-12-31"), shareDrive(3, "2025-12-31")),
-            year = 2026
-        )
-        waitFor { vm.uiState.value.canShare }
-
-        val model = drawn.last()
-        assertEquals("My 2026", model.title)
-        assertEquals("704 km", model.car?.headline)
-        assertNotNull(model.car?.image)
-        assertFalse("704 km" in model.figures.map { it.value })
-        assertEquals(12, model.chart?.bars?.size)
-        assertEquals(352.0, model.chart!!.bars.last().value, 0.001)
-        assertFalse(vm.uiState.value.hasMap)
-        assertFalse(ShareItem.PLACES in vm.uiState.value.availableItems)
-        coVerify(exactly = 0) { routes.getCachedRoutes(any(), any()) }
-    }
-
     private fun carStats(filter: YearFilter) = CarStats(
         carId = 1, yearFilter = filter, deepStats = null, syncProgress = null,
         quickStats = QuickStats(
@@ -165,7 +144,10 @@ class ShareImageViewModelTest {
         assertEquals("My stats for 2026", model.title)
         assertEquals("352 km", model.car?.headline)
         assertEquals("MateDroid", model.appName)
-        assertNull(model.chart)
+        assertNotNull(model.car?.image)
+        assertFalse(vm.uiState.value.hasMap)
+        assertFalse(ShareItem.PLACES in vm.uiState.value.availableItems)
+        coVerify(exactly = 0) { routes.getCachedRoutes(any(), any()) }
         assertEquals(listOf("352.0 km", "9 days"), model.figures.map { it.value })
         assertTrue(ShareItem.BIGGEST_DRAIN in vm.uiState.value.availableItems)
         assertFalse(ShareItem.PEAK_POWER in vm.uiState.value.availableItems)
@@ -185,8 +167,9 @@ class ShareImageViewModelTest {
     }
 
     @Test
-    fun `a summary says so when the car is unknown`() {
-        val vm = viewModel(ShareKind.ALL_TIME, listOf(shareDrive(1)), car = ApiResult.Error("offline"))
+    fun `the stats say so when the car is unknown`() {
+        coEvery { stats.getStats(1, YearFilter.AllTime) } returns carStats(YearFilter.AllTime)
+        val vm = viewModel(ShareKind.STATS, listOf(shareDrive(1)), car = ApiResult.Error("offline"))
         waitFor { vm.uiState.value.canShare }
         assertTrue(vm.uiState.value.isCarMissing)
         assertNull(drawn.last().car?.image)

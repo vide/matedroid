@@ -1531,19 +1531,12 @@
     <string name="share_title_drive">我的行程</string>
     <!-- Title printed on the picture of a road trip when places are hidden -->
     <string name="share_title_trip">我的旅程</string>
-    <!-- Title printed on the yearly summary, next to the car. %1$s = year, as in "My 2026" -->
-    <string name="share_title_year">我的 %1$s 年</string>
-    <!-- Title printed on the summary of all time, next to the car -->
-    <string name="share_title_all_time">我的特斯拉历程</string>
     <!-- Title printed on the picture of the drives listed with the current filters -->
     <string name="share_title_filtered">我的路线</string>
     <!-- Title printed on the picture with the totals and records of one year. %1$s is the year -->
     <string name="share_title_stats_year">我的 %1$s 年统计</string>
     <!-- Title printed on the picture with the totals and records of all time -->
     <string name="share_title_stats">我的统计</string>
-    <!-- Menu of the share button in Stats for Nerds: the picture with the distance and its chart, or the one with totals and records -->
-    <string name="share_menu_summary">带图表的摘要</string>
-    <string name="share_menu_stats">总计与纪录</string>
     <!-- Shown when no more figures fit in the picture. %1$d is how many fit -->
     <string name="share_full">图片最多显示 %1$d 项数据。请先关闭一项再添加。</string>
     <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
@@ -1568,11 +1561,6 @@
     <string name="share_record_biggest_drain">最大电量消耗</string>
     <string name="share_record_most_expensive">最贵充电</string>
     <string name="share_record_priciest_kwh">最贵 kWh 单价</string>
-    <!-- Captions above the bars of the chart -->
-    <string name="share_chart_by_month">每月里程</string>
-    <string name="share_chart_by_year">每年里程</string>
-    <!-- Switch for that chart -->
-    <string name="share_item_chart">里程图表</string>
     <string name="share_item_dates">日期</string>
     <string name="share_item_places">地点</string>
     <string name="share_item_car">车辆</string>

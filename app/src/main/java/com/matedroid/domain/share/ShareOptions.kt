@@ -20,7 +20,7 @@ import javax.inject.Singleton
 /** What a share image is about. Kept by name: it travels in a navigation route. */
 @Keep
 enum class ShareKind {
-    DRIVE, TRIP, YEAR, ALL_TIME, FILTERED,
+    DRIVE, TRIP, FILTERED,
 
     /** The totals and records of Stats for Nerds, for a year or for all time. */
     STATS;
@@ -29,7 +29,7 @@ enum class ShareKind {
      * A summary shows the car instead of a map. Most of a year happens around home, so its map
      * is a tangle that points there, and it would take hundreds of downloads to draw.
      */
-    val isSummary: Boolean get() = this == YEAR || this == ALL_TIME || this == STATS
+    val isSummary: Boolean get() = this == STATS
 }
 
 enum class ShareFormat(val widthPx: Int, val heightPx: Int, val ratio: String) {
@@ -85,14 +85,13 @@ enum class ShareItem(
     NO_CHARGING(R.string.record_longest_no_charging, sectionRes = R.string.stats_category_misc),
     NO_DRIVING(R.string.record_longest_no_driving, sectionRes = R.string.stats_category_misc),
     MOST_DISTANCE_DAY(R.string.record_most_distance_day, sectionRes = R.string.stats_category_misc),
-    CHART(R.string.share_item_chart),
     DATES(R.string.share_item_dates),
     PLACES(R.string.share_item_places),
     CAR(R.string.share_item_car),
     APP_NAME(R.string.share_item_app_name);
 
-    /** Shown as a figure, as opposed to being the chart or part of the title or the map. */
-    val isFigure: Boolean get() = this < CHART
+    /** Shown as a figure, as opposed to being part of the title or the map. */
+    val isFigure: Boolean get() = this < DATES
 
     companion object {
         /** More than this and the figures leave no room for the map or the car. */
@@ -118,7 +117,7 @@ private val Context.shareDataStore: DataStore<Preferences> by preferencesDataSto
 
 /**
  * Remembers the last options used, so sharing again takes one tap. The items are remembered for
- * each [ShareKind] apart: what someone leaves out of their year, they may want in a drive.
+ * each [ShareKind] apart: what someone leaves out of their stats, they may want in a drive.
  */
 @Singleton
 class ShareOptionsStore @Inject constructor(

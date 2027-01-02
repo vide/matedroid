@@ -1629,19 +1629,12 @@
     <string name="share_title_drive">Meine Fahrt</string>
     <!-- Title printed on the picture of a road trip when places are hidden -->
     <string name="share_title_trip">Meine Reise</string>
-    <!-- Title printed on the yearly summary, next to the car. %1$s = year, as in "My 2026" -->
-    <string name="share_title_year">Mein %1$s</string>
-    <!-- Title printed on the summary of all time, next to the car -->
-    <string name="share_title_all_time">Mein Tesla bis heute</string>
     <!-- Title printed on the picture of the drives listed with the current filters -->
     <string name="share_title_filtered">Meine Strecken</string>
     <!-- Title printed on the picture with the totals and records of one year. %1$s is the year -->
     <string name="share_title_stats_year">Meine Statistik %1$s</string>
     <!-- Title printed on the picture with the totals and records of all time -->
     <string name="share_title_stats">Meine Statistik</string>
-    <!-- Menu of the share button in Stats for Nerds: the picture with the distance and its chart, or the one with totals and records -->
-    <string name="share_menu_summary">Übersicht mit Diagramm</string>
-    <string name="share_menu_stats">Summen und Rekorde</string>
     <!-- Shown when no more figures fit in the picture. %1$d is how many fit -->
     <string name="share_full">Auf das Bild passen höchstens %1$d Werte. Schalte einen aus, um einen anderen hinzuzufügen.</string>
     <!-- Things the picture can show: each is a switch and, for figures, the caption under the number -->
@@ -1666,11 +1659,6 @@
     <string name="share_record_biggest_drain">Größte Batterieabnahme</string>
     <string name="share_record_most_expensive">Teuerster Ladevorgang</string>
     <string name="share_record_priciest_kwh">Teuerste kWh</string>
-    <!-- Captions above the bars of the chart -->
-    <string name="share_chart_by_month">Strecke pro Monat</string>
-    <string name="share_chart_by_year">Strecke pro Jahr</string>
-    <!-- Switch for that chart -->
-    <string name="share_item_chart">Streckendiagramm</string>
     <string name="share_item_dates">Datum</string>
     <string name="share_item_places">Orte</string>
     <string name="share_item_car">Auto</string>

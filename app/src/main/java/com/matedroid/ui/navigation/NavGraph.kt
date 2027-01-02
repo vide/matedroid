@@ -146,7 +146,7 @@ sealed interface Screen {
     @Serializable
     data class SentryHistory(val carId: Int, val exteriorColor: String? = null) : Screen
 
-    /** [driveIds] and [chargeIds] are comma-separated; a year or all time needs neither. */
+    /** [driveIds] and [chargeIds] are comma-separated; the stats need neither. */
     @Serializable
     data class ShareImage(
         val carId: Int,
@@ -519,11 +519,11 @@ fun NavGraph(
                 onNavigateToCountriesVisited = { year ->
                     navController.navigate(Screen.CountriesVisited(route.carId, route.exteriorColor, year ?: -1))
                 },
-                onShare = { kind, year ->
+                onShare = { year ->
                     navController.navigate(
                         Screen.ShareImage(
                             carId = route.carId,
-                            kind = kind,
+                            kind = ShareKind.STATS,
                             year = year ?: -1,
                             exteriorColor = route.exteriorColor
                         )
